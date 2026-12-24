@@ -2,13 +2,30 @@ import { useMemo } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '../Layouts/AuthenticatedLayout';
 import ApexChart from '../Components/ApexChart';
-import { IconBox, IconLayers, IconPos, IconReceipt, IconStore } from '../Components/Icons';
 import {
+  EmptyState,
+  PaymentBadge,
+  StatCard,
+  StatusBadge,
+  StockLevelBar,
+} from '../Components/UI';
+import {
+  IconArrowRight,
+  IconBox,
+  IconCheck,
+  IconLayers,
+  IconPos,
+  IconPrinter,
+  IconReceipt,
+  IconStore,
+} from '../Components/Icons';
+import {
+  BTN_PRIMARY,
   CARD_CLASS,
   SELECT_CLASS,
+  TH_CLASS,
   formatCurrency,
   formatDateTime,
-  statusBadgeClass,
 } from '../lib/format';
 
 export default function Dashboard({
@@ -25,6 +42,7 @@ export default function Dashboard({
   const role = auth?.user?.role ?? '';
   const canSeeInventory = ['admin', 'manager', 'inventory_staff'].includes(role);
   const canUsePos = ['admin', 'manager', 'cashier'].includes(role);
+  const canSeeReports = ['admin', 'manager'].includes(role);
 
   const handleStoreFilter = (value) => {
     router.get('/dashboard', { store_id: value }, { preserveState: true, replace: true });
@@ -34,27 +52,39 @@ export default function Dashboard({
     () => ({
       series: [
         {
-          name: `Sales (${currency})`,
+          name: `Revenue (${currency})`,
           data: salesTrend?.totals ?? [],
         },
       ],
-      colors: ['#465fff'],
+      colors: ['#465FFF'],
       chart: {
         fontFamily: 'Outfit, sans-serif',
         type: 'bar',
-        height: 240,
+        height: 255,
         toolbar: { show: false },
       },
       plotOptions: {
         bar: {
           horizontal: false,
-          columnWidth: '42%',
-          borderRadius: 6,
+          columnWidth: '44%',
+          borderRadius: 7,
           borderRadiusApplication: 'end',
         },
       },
+      fill: {
+        type: 'gradient',
+        gradient: {
+          shade: 'light',
+          type: 'vertical',
+          shadeIntensity: 0.15,
+          gradientToColors: ['#7592FF'],
+          opacityFrom: 1,
+          opacityTo: 0.85,
+          stops: [0, 100],
+        },
+      },
       dataLabels: { enabled: false },
-      stroke: { show: true, width: 3, colors: ['transparent'] },
+      stroke: { show: false },
       xaxis: {
         categories: salesTrend?.labels ?? [],
         axisBorder: { show: false },
@@ -65,7 +95,7 @@ export default function Dashboard({
           formatter: (val) => `${currency}${Number(val).toLocaleString()}`,
         },
       },
-      grid: { yaxis: { lines: { show: true } } },
+      grid: { yaxis: { lines: { show: true } }, xaxis: { lines: { show: false } } },
       tooltip: {
         y: {
           formatter: (val) => formatCurrency(val, currency),
@@ -75,7 +105,11 @@ export default function Dashboard({
     [salesTrend, currency],
   );
 
-  const maxStoreSales = Math.max(1, ...salesByStore.map((s) => Number(s.total_sales || 0)));
+  const rankedStores = useMemo(
+    () => [...(salesByStore ?? [])].sort((a, b) => Number(b.total_sales) - Number(a.total_sales)),
+    [salesByStore],
+  );
+  const maxStoreSales = Math.max(1, ...rankedStores.map((s) => Number(s.total_sales || 0)));
 
   return (
     <AuthenticatedLayout>
@@ -83,18 +117,22 @@ export default function Dashboard({
 
       <main>
         <div className="mx-auto max-w-(--breakpoint-2xl) space-y-6 p-4 md:p-6">
-          {/* Top Bar */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Executive Header */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                {settings?.business_name || 'Multi-Store POS'} Overview
+              <div className="mb-1.5 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
+                {settings?.timezone || 'Asia/Manila'} · {settings?.currency_code || 'PHP'}
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                Good day, {auth?.user?.name?.split(' ')[0] || 'Team'}
               </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Real-time sales, branch performance, and inventory alerts ({settings?.timezone || 'Asia/Manila'}).
+              <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
+                Here&apos;s the live sales and stock snapshot across {selectedStoreId ? 'your selected branch' : 'your branches'}.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               {stores.length > 1 && (
                 <select
                   aria-label="Filter dashboard by store"
@@ -112,91 +150,77 @@ export default function Dashboard({
               )}
 
               {canUsePos && (
-                <Link
-                  href="/pos"
-                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600"
-                >
+                <Link href="/pos" className={BTN_PRIMARY}>
                   <IconPos className="h-4 w-4" />
-                  New Sale
+                  New POS Sale
                 </Link>
               )}
             </div>
           </div>
 
-          {/* 5 Required KPI Metric Cards */}
+          {/* 5 KPI Cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <div className={CARD_CLASS}>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
-                <IconReceipt />
-              </div>
-              <p className="mt-4 text-xs font-medium text-gray-500 dark:text-gray-400">Total Sales</p>
-              <h3 className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
-                {formatCurrency(metrics.total_sales, currency)}
-              </h3>
-            </div>
-
-            <div className={CARD_CLASS}>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-400">
-                <IconPos />
-              </div>
-              <p className="mt-4 text-xs font-medium text-gray-500 dark:text-gray-400">Today&apos;s Sales</p>
-              <h3 className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
-                {formatCurrency(metrics.today_sales, currency)}
-              </h3>
-              <p className="mt-1 text-xs text-gray-500">{metrics.today_transactions} txn(s) today</p>
-            </div>
-
-            <div className={CARD_CLASS}>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-light-50 text-blue-light-600 dark:bg-blue-light-500/15 dark:text-blue-light-400">
-                <IconBox />
-              </div>
-              <p className="mt-4 text-xs font-medium text-gray-500 dark:text-gray-400">Total Products</p>
-              <h3 className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
-                {Number(metrics.total_products).toLocaleString()}
-              </h3>
-            </div>
-
-            <div className={CARD_CLASS}>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-400">
-                <IconLayers />
-              </div>
-              <p className="mt-4 text-xs font-medium text-gray-500 dark:text-gray-400">Low-Stock Products</p>
-              <h3
-                className={`mt-1 text-xl font-bold ${
-                  metrics.low_stock_count > 0 ? 'text-error-600 dark:text-error-400' : 'text-gray-900 dark:text-white'
-                }`}
-              >
-                {Number(metrics.low_stock_count).toLocaleString()}
-              </h3>
-              {canSeeInventory && (
-                <Link href="/inventory?low_stock=1" className="mt-1 inline-block text-xs text-brand-500 hover:underline">
-                  View alerts →
-                </Link>
-              )}
-            </div>
-
-            <div className={CARD_CLASS}>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-warning-400">
-                <IconStore />
-              </div>
-              <p className="mt-4 text-xs font-medium text-gray-500 dark:text-gray-400">Total Stores</p>
-              <h3 className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
-                {Number(metrics.total_stores).toLocaleString()}
-              </h3>
-            </div>
+            <StatCard
+              icon={<IconReceipt className="h-5 w-5" />}
+              label="Total Sales"
+              value={formatCurrency(metrics.total_sales, currency)}
+              meta="Completed revenue"
+              accent="brand"
+            />
+            <StatCard
+              icon={<IconPos className="h-5 w-5" />}
+              label="Today's Sales"
+              value={formatCurrency(metrics.today_sales, currency)}
+              meta={`${metrics.today_transactions} txn${metrics.today_transactions === 1 ? '' : 's'} today`}
+              accent="success"
+            />
+            <StatCard
+              icon={<IconBox className="h-5 w-5" />}
+              label="Active Products"
+              value={Number(metrics.total_products).toLocaleString()}
+              meta="Catalog SKUs"
+              accent="info"
+              href={canSeeInventory ? '/products' : undefined}
+              linkLabel="Catalog →"
+            />
+            <StatCard
+              icon={<IconLayers className="h-5 w-5" />}
+              label="Low-Stock Alerts"
+              value={Number(metrics.low_stock_count).toLocaleString()}
+              meta={metrics.low_stock_count > 0 ? 'At or below reorder' : 'All shelves stocked'}
+              accent={metrics.low_stock_count > 0 ? 'error' : 'success'}
+              danger={metrics.low_stock_count > 0}
+              href={canSeeInventory ? '/inventory?low_stock=1' : undefined}
+              linkLabel="Review →"
+            />
+            <StatCard
+              icon={<IconStore className="h-5 w-5" />}
+              label="Active Stores"
+              value={Number(metrics.total_stores).toLocaleString()}
+              meta="Accessible branches"
+              accent="warning"
+              href={canSeeReports ? '/stores' : undefined}
+              linkLabel="Branches →"
+            />
           </div>
 
-          {/* Charts Row */}
+          {/* Charts & Store Leaderboard */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
             <div className={`${CARD_CLASS} xl:col-span-7`}>
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">Last 7 Days Sales</h3>
-                  <p className="text-xs text-gray-500">Completed POS revenue in PHP ({currency})</p>
+                  <h3 className="text-base font-bold text-gray-900 dark:text-white">Last 7 Days Revenue</h3>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    Daily completed POS sales in Philippine Peso ({currency})
+                  </p>
                 </div>
-                {['admin', 'manager'].includes(role) && (
-                  <Link href="/reports" className="text-sm font-medium text-brand-500 hover:underline">
-                    Full Reports →
+                {canSeeReports && (
+                  <Link
+                    href="/reports"
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-600 transition hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10"
+                  >
+                    Full Analytics
+                    <IconArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 )}
               </div>
@@ -205,32 +229,49 @@ export default function Dashboard({
             </div>
 
             <div className={`${CARD_CLASS} xl:col-span-5`}>
-              <h3 className="mb-1 text-lg font-semibold text-gray-800 dark:text-white/90">Sales by Store Branch</h3>
-              <p className="mb-5 text-xs text-gray-500">Cumulative completed sales per branch</p>
+              <div className="mb-5 flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-bold text-gray-900 dark:text-white">Branch Performance</h3>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">Cumulative vs today&apos;s completed revenue</p>
+                </div>
+              </div>
 
               <div className="space-y-4">
-                {salesByStore.map((store) => {
+                {rankedStores.map((store, idx) => {
                   const pct = Math.round((Number(store.total_sales || 0) / maxStoreSales) * 100);
 
                   return (
-                    <div key={store.id}>
-                      <div className="mb-1.5 flex items-center justify-between text-sm">
-                        <div>
-                          <span className="font-semibold text-gray-800 dark:text-white">{store.name}</span>
-                          <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-500 dark:bg-gray-800">
-                            {store.code}
+                    <div
+                      key={store.id}
+                      className="rounded-xl border border-gray-100 bg-gray-50/70 p-3.5 dark:border-gray-800 dark:bg-gray-900/60"
+                    >
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white font-mono text-[11px] font-bold text-gray-600 shadow-theme-xs dark:bg-gray-800 dark:text-gray-300">
+                            #{idx + 1}
                           </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
+                              {store.name}
+                            </p>
+                            <p className="font-mono text-[11px] text-gray-500">{store.code}</p>
+                          </div>
                         </div>
-                        <span className="font-bold text-gray-900 dark:text-white">
-                          {formatCurrency(store.total_sales, currency)}
-                        </span>
+                        <div className="shrink-0 text-right tabular-nums">
+                          <p className="text-sm font-bold text-gray-900 dark:text-white">
+                            {formatCurrency(store.total_sales, currency)}
+                          </p>
+                          <p className="text-[11px] font-medium text-success-600 dark:text-success-400">
+                            Today: {formatCurrency(store.today_sales, currency)}
+                          </p>
+                        </div>
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-                        <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.max(4, pct)}%` }} />
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200/80 dark:bg-gray-800">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-400 transition-all"
+                          style={{ width: `${Math.max(4, pct)}%` }}
+                        />
                       </div>
-                      <p className="mt-1 text-xs text-gray-500">
-                        Today: {formatCurrency(store.today_sales, currency)}
-                      </p>
                     </div>
                   );
                 })}
@@ -238,115 +279,159 @@ export default function Dashboard({
             </div>
           </div>
 
-          {/* Recent Transactions & Low-Stock Alerts */}
+          {/* Recent Transactions & Low-Stock Watchlist */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
             <div className={`${CARD_CLASS} xl:col-span-7`}>
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">Recent Transactions</h3>
+                <div>
+                  <h3 className="text-base font-bold text-gray-900 dark:text-white">Recent Transactions</h3>
+                  <p className="text-xs text-gray-500">Latest checkout activity across your branches</p>
+                </div>
                 {canUsePos && (
-                  <Link href="/sales" className="text-sm font-medium text-brand-500 hover:underline">
-                    See all →
+                  <Link
+                    href="/sales"
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10"
+                  >
+                    View all
+                    <IconArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 )}
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
-                  <thead>
-                    <tr className="text-left text-xs font-semibold uppercase text-gray-500">
-                      <th className="py-2.5 pr-3">Receipt #</th>
-                      <th className="px-3 py-2.5">Branch</th>
-                      <th className="px-3 py-2.5">Date</th>
-                      <th className="px-3 py-2.5">Payment</th>
-                      <th className="px-3 py-2.5 text-right">Amount</th>
-                      <th className="pl-3 py-2.5 text-right">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100 text-sm dark:divide-gray-800">
-                    {recentTransactions.length === 0 && (
+              {recentTransactions.length === 0 ? (
+                <EmptyState
+                  icon={<IconReceipt className="h-5 w-5" />}
+                  title="No sales recorded yet"
+                  description="Completed POS checkouts will appear here in real time."
+                />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
+                    <thead>
                       <tr>
-                        <td colSpan={6} className="py-6 text-center text-gray-500">
-                          No sales transactions yet.
-                        </td>
+                        <th className={`${TH_CLASS} pl-0`}>Receipt</th>
+                        <th className={TH_CLASS}>Branch</th>
+                        <th className={TH_CLASS}>Payment</th>
+                        <th className={`${TH_CLASS} text-right`}>Total</th>
+                        <th className={`${TH_CLASS} pr-0 text-right`}>Status</th>
                       </tr>
-                    )}
-
-                    {recentTransactions.map((sale) => (
-                      <tr key={sale.id}>
-                        <td className="whitespace-nowrap py-3 pr-3 font-mono text-xs font-semibold text-brand-600 dark:text-brand-400">
-                          {canUsePos ? (
-                            <Link href={`/sales/${sale.id}`}>{sale.transaction_number}</Link>
-                          ) : (
-                            sale.transaction_number
-                          )}
-                        </td>
-                        <td className="px-3 py-3 text-xs text-gray-600 dark:text-gray-300">{sale.store?.code}</td>
-                        <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">
-                          {formatDateTime(sale.sold_at)}
-                        </td>
-                        <td className="px-3 py-3 text-xs text-gray-600 dark:text-gray-300">
-                          {sale.payments?.map((p) => p.payment_method?.name).join(', ')}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-gray-900 dark:text-white">
-                          {formatCurrency(sale.total_amount, currency)}
-                        </td>
-                        <td className="pl-3 py-3 text-right">
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${statusBadgeClass(
-                              sale.status,
-                            )}`}
-                          >
-                            {sale.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 text-sm dark:divide-gray-800/80">
+                      {recentTransactions.map((sale) => (
+                        <tr key={sale.id} className="transition hover:bg-gray-50/70 dark:hover:bg-white/[0.02]">
+                          <td className="py-3 pr-3">
+                            <div className="flex items-center gap-2">
+                              {canUsePos ? (
+                                <Link
+                                  href={`/sales/${sale.id}`}
+                                  className="font-mono text-xs font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                                >
+                                  {sale.transaction_number}
+                                </Link>
+                              ) : (
+                                <span className="font-mono text-xs font-semibold text-gray-800 dark:text-gray-200">
+                                  {sale.transaction_number}
+                                </span>
+                              )}
+                              {canUsePos && (
+                                <Link
+                                  href={`/sales/${sale.id}/receipt`}
+                                  title="Print receipt"
+                                  className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                                >
+                                  <IconPrinter className="h-3.5 w-3.5" />
+                                </Link>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-gray-400 tabular-nums">{formatDateTime(sale.sold_at)}</p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                              {sale.store?.code}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex flex-wrap gap-1">
+                              {sale.payments?.map((p) => (
+                                <PaymentBadge
+                                  key={p.id}
+                                  name={p.payment_method?.name}
+                                  code={p.payment_method?.code}
+                                />
+                              ))}
+                            </div>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-gray-900 tabular-nums dark:text-white">
+                            {formatCurrency(sale.total_amount, currency)}
+                          </td>
+                          <td className="py-3 pl-4 text-right">
+                            <StatusBadge status={sale.status} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
 
             <div className={`${CARD_CLASS} xl:col-span-5`}>
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">Low-Stock Alerts</h3>
+                <div>
+                  <h3 className="text-base font-bold text-gray-900 dark:text-white">Low-Stock Watchlist</h3>
+                  <p className="text-xs text-gray-500">Items at or below their branch reorder point</p>
+                </div>
                 {canSeeInventory && (
-                  <Link href="/inventory?low_stock=1" className="text-sm font-medium text-brand-500 hover:underline">
-                    Manage →
+                  <Link
+                    href="/inventory?low_stock=1"
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10"
+                  >
+                    Restock
+                    <IconArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 )}
               </div>
 
-              <div className="space-y-3">
-                {lowStockItems.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-success-600">All branch inventories are healthy!</p>
-                ) : (
-                  lowStockItems.map((item) => {
+              {lowStockItems.length === 0 ? (
+                <EmptyState
+                  icon={<IconCheck className="h-5 w-5 text-success-600" />}
+                  title="All branch shelves are healthy"
+                  description="No products are currently below their reorder alert threshold."
+                />
+              ) : (
+                <div className="space-y-2.5">
+                  {lowStockItems.map((item) => {
                     const threshold = item.reorder_level ?? item.product?.low_stock_threshold ?? 10;
 
                     return (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between rounded-xl border border-error-200/70 bg-error-50/40 px-3.5 py-2.5 dark:border-error-500/20 dark:bg-error-500/10"
+                        className="flex items-center justify-between gap-4 rounded-xl border border-gray-200/80 bg-gray-50/50 p-3 transition hover:border-error-200 dark:border-gray-800 dark:bg-gray-900/50"
                       >
-                        <div className="min-w-0 pr-3">
+                        <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
                             {item.product?.name}
                           </p>
-                          <p className="text-xs text-gray-500">
-                            {item.store?.code} · {item.product?.sku}
+                          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-gray-500">
+                            <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-gray-600 shadow-theme-xs dark:bg-gray-800 dark:text-gray-300">
+                              {item.store?.code}
+                            </span>
+                            <span className="font-mono text-[11px]">{item.product?.sku}</span>
                           </p>
                         </div>
-                        <div className="shrink-0 text-right">
-                          <p className="text-sm font-bold text-error-600 dark:text-error-400">
-                            {item.quantity} {item.product?.unit}
-                          </p>
-                          <p className="text-[11px] text-gray-500">Min: {threshold}</p>
+
+                        <div className="w-32 shrink-0">
+                          <StockLevelBar
+                            quantity={item.quantity}
+                            threshold={threshold}
+                            unit={item.product?.unit}
+                          />
                         </div>
                       </div>
                     );
-                  })
-                )}
-              </div>
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>

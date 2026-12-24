@@ -1,9 +1,19 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout';
-import Breadcrumb from '../../Components/Breadcrumb';
 import FlashMessage from '../../Components/FlashMessage';
 import Pagination from '../../Components/Pagination';
-import { CARD_CLASS, INPUT_CLASS, LABEL_CLASS, SELECT_CLASS, formatDateTime } from '../../lib/format';
+import { EmptyState, FormErrors, PageHeader } from '../../Components/UI';
+import { IconArrowRight, IconHistory, IconPlus, IconTransfer, IconTrash } from '../../Components/Icons';
+import {
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  CARD_CLASS,
+  INPUT_CLASS,
+  LABEL_CLASS,
+  SELECT_CLASS,
+  TEXTAREA_CLASS,
+  formatDateTime,
+} from '../../lib/format';
 
 export default function InventoryTransfers({ transfers, stores, products }) {
   const { flash } = usePage().props;
@@ -57,34 +67,42 @@ export default function InventoryTransfers({ transfers, stores, products }) {
 
       <main>
         <div className="mx-auto max-w-(--breakpoint-2xl) space-y-6 p-4 md:p-6">
-          <Breadcrumb pageName="Stock Transfers" />
+          <PageHeader
+            title="Stock Transfers"
+            subtitle="Rebalance inventory atomically between branches with paired Transfer Out & Transfer In audit entries."
+            breadcrumb={[
+              { label: 'Inventory', href: '/inventory' },
+              { label: 'Stock Transfers' },
+            ]}
+            actions={
+              <Link href="/inventory/movements" className={BTN_SECONDARY}>
+                <IconHistory className="h-4 w-4" />
+                Movement Log
+              </Link>
+            }
+          />
+
           <FlashMessage message={flash?.success} error={flash?.error} />
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-            {/* Transfer Form */}
+            {/* Transfer Builder */}
             <div className={`${CARD_CLASS} xl:col-span-5`}>
-              <h3 className="mb-1 text-lg font-semibold text-gray-800 dark:text-white/90">New Store-to-Store Transfer</h3>
-              <p className="mb-5 text-xs text-gray-500 dark:text-gray-400">
-                Atomically deducts stock from the source store and adds it to the destination store.
+              <h3 className="text-base font-bold text-gray-900 dark:text-white">Create Branch Transfer</h3>
+              <p className="mb-5 mt-1 text-xs text-gray-500">
+                Stock is deducted from the source branch and added to the destination in a single DB transaction.
               </p>
 
               {stores.length < 2 ? (
-                <div className="rounded-xl border border-warning-200 bg-warning-50 p-4 text-sm text-warning-700 dark:border-warning-500/30 dark:bg-warning-500/15 dark:text-warning-300">
-                  You need access to at least 2 active stores to transfer stock between branches.
+                <div className="rounded-xl border border-warning-200 bg-warning-50 p-4 text-sm text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/15 dark:text-warning-300">
+                  Access to at least 2 active store branches is required to transfer stock.
                 </div>
               ) : (
                 <form onSubmit={submit} className="space-y-4">
-                  {Object.keys(errors).length > 0 && (
-                    <div className="rounded-xl border border-error-200 bg-error-50 p-3 text-xs text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-400">
-                      {Object.values(errors).map((err, i) => (
-                        <p key={i}>{err}</p>
-                      ))}
-                    </div>
-                  )}
+                  <FormErrors errors={errors} />
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className={LABEL_CLASS}>From Store (Source) *</label>
+                  <div className="grid grid-cols-1 gap-3 rounded-2xl border border-gray-100 bg-gray-50/80 p-3.5 sm:grid-cols-11 sm:items-end dark:border-gray-800 dark:bg-gray-950/50">
+                    <div className="sm:col-span-5">
+                      <label className={LABEL_CLASS}>Source Store *</label>
                       <select
                         required
                         value={data.from_store_id}
@@ -93,14 +111,18 @@ export default function InventoryTransfers({ transfers, stores, products }) {
                       >
                         {stores.map((s) => (
                           <option key={s.id} value={s.id}>
-                            {s.code} - {s.name}
+                            {s.code} — {s.name}
                           </option>
                         ))}
                       </select>
                     </div>
 
-                    <div>
-                      <label className={LABEL_CLASS}>To Store (Destination) *</label>
+                    <div className="hidden justify-center pb-2.5 text-brand-500 sm:col-span-1 sm:flex">
+                      <IconArrowRight className="h-4.5 w-4.5" />
+                    </div>
+
+                    <div className="sm:col-span-5">
+                      <label className={LABEL_CLASS}>Destination *</label>
                       <select
                         required
                         value={data.to_store_id}
@@ -109,7 +131,7 @@ export default function InventoryTransfers({ transfers, stores, products }) {
                       >
                         {stores.map((s) => (
                           <option key={s.id} value={s.id}>
-                            {s.code} - {s.name}
+                            {s.code} — {s.name}
                           </option>
                         ))}
                       </select>
@@ -118,13 +140,14 @@ export default function InventoryTransfers({ transfers, stores, products }) {
 
                   <div>
                     <div className="mb-2 flex items-center justify-between">
-                      <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Products to Transfer *</label>
+                      <label className={LABEL_CLASS}>Items to Dispatch *</label>
                       <button
                         type="button"
                         onClick={addItemRow}
-                        className="text-xs font-semibold text-brand-500 hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline dark:text-brand-400"
                       >
-                        + Add Row
+                        <IconPlus className="h-3.5 w-3.5" />
+                        Add Row
                       </button>
                     </div>
 
@@ -150,15 +173,15 @@ export default function InventoryTransfers({ transfers, stores, products }) {
                             required
                             value={row.quantity}
                             onChange={(e) => updateItemRow(idx, 'quantity', Number(e.target.value))}
-                            className={`${INPUT_CLASS} w-24`}
+                            className={`${INPUT_CLASS} w-22 text-right font-bold tabular-nums`}
                           />
                           {data.items.length > 1 && (
                             <button
                               type="button"
                               onClick={() => removeItemRow(idx)}
-                              className="h-11 rounded-lg border border-error-400 px-2.5 text-xs font-medium text-error-600"
+                              className="flex h-10.5 w-10 items-center justify-center rounded-xl border border-error-200 text-error-600 hover:bg-error-50 dark:border-error-500/30"
                             >
-                              ×
+                              <IconTrash className="h-4 w-4" />
                             </button>
                           )}
                         </div>
@@ -167,77 +190,79 @@ export default function InventoryTransfers({ transfers, stores, products }) {
                   </div>
 
                   <div>
-                    <label className={LABEL_CLASS}>Transfer Notes</label>
+                    <label className={LABEL_CLASS}>Dispatch Notes</label>
                     <textarea
                       rows={2}
                       value={data.notes}
                       onChange={(e) => setData('notes', e.target.value)}
-                      placeholder="Optional delivery or dispatch reference"
-                      className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                      placeholder="Courier, driver, or rebalancing reference"
+                      className={TEXTAREA_CLASS}
                     />
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={processing}
-                    className="w-full rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60"
-                  >
-                    {processing ? 'Processing Transfer...' : 'Complete Stock Transfer'}
+                  <button type="submit" disabled={processing} className={`${BTN_PRIMARY} w-full`}>
+                    <IconTransfer className="h-4 w-4" />
+                    {processing ? 'Transferring...' : 'Complete Stock Transfer'}
                   </button>
                 </form>
               )}
             </div>
 
-            {/* Transfer History */}
+            {/* Transfer Timeline */}
             <div className={`${CARD_CLASS} xl:col-span-7`}>
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">Transfer History</h3>
-                <Link href="/inventory/movements" className="text-sm font-medium text-brand-500 hover:underline">
-                  Full Movement Log →
-                </Link>
-              </div>
+              <h3 className="mb-4 text-base font-bold text-gray-900 dark:text-white">Transfer History</h3>
 
-              <div className="space-y-3">
-                {transfers.data.length === 0 && (
-                  <p className="py-8 text-center text-sm text-gray-500">No stock transfers recorded yet.</p>
-                )}
+              {transfers.data.length === 0 ? (
+                <EmptyState
+                  icon={<IconTransfer className="h-5 w-5" />}
+                  title="No transfers recorded yet"
+                  description="Completed branch-to-branch transfers will appear in this timeline."
+                />
+              ) : (
+                <div className="space-y-3">
+                  {transfers.data.map((trf) => (
+                    <div
+                      key={trf.id}
+                      className="rounded-2xl border border-gray-200/80 bg-gray-50/50 p-4 transition hover:border-gray-300 dark:border-gray-800 dark:bg-gray-950/40"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-mono text-xs font-bold text-gray-900 dark:text-white">
+                            {trf.transfer_number}
+                          </span>
+                          <span className="text-xs text-gray-400 tabular-nums">
+                            {formatDateTime(trf.transferred_at)}
+                          </span>
+                        </div>
 
-                {transfers.data.map((trf) => (
-                  <div
-                    key={trf.id}
-                    className="rounded-xl border border-gray-200 p-4 dark:border-gray-800 dark:bg-gray-900/30"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="font-mono text-sm font-bold text-gray-900 dark:text-white">
-                          {trf.transfer_number}
-                        </span>
-                        <span className="ml-2 text-xs text-gray-500">{formatDateTime(trf.transferred_at)}</span>
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-mono text-[11px] font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                          <span>{trf.from_store?.code}</span>
+                          <IconArrowRight className="h-3 w-3" />
+                          <span>{trf.to_store?.code}</span>
+                        </div>
                       </div>
-                      <span className="rounded-full bg-success-50 px-2.5 py-0.5 text-xs font-medium text-success-600 dark:bg-success-500/15 dark:text-success-400">
-                        {trf.from_store?.code} → {trf.to_store?.code}
-                      </span>
+
+                      <p className="mt-1.5 text-xs text-gray-500">
+                        {trf.from_store?.name} → {trf.to_store?.name} · Processed by{' '}
+                        <strong className="text-gray-700 dark:text-gray-300">{trf.user?.name}</strong>
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {trf.items?.map((item) => (
+                          <span
+                            key={item.id}
+                            className="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-theme-xs dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                          >
+                            {item.product?.name} <strong className="ml-1 text-brand-600 dark:text-brand-400">×{item.quantity}</strong>
+                          </span>
+                        ))}
+                      </div>
+
+                      {trf.notes && <p className="mt-2.5 text-xs italic text-gray-500">“{trf.notes}”</p>}
                     </div>
-
-                    <p className="mt-1 text-xs text-gray-500">
-                      {trf.from_store?.name} → {trf.to_store?.name} · Processed by <strong>{trf.user?.name}</strong>
-                    </p>
-
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {trf.items?.map((item) => (
-                        <span
-                          key={item.id}
-                          className="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300"
-                        >
-                          {item.product?.name} × {item.quantity}
-                        </span>
-                      ))}
-                    </div>
-
-                    {trf.notes && <p className="mt-2 text-xs italic text-gray-500">“{trf.notes}”</p>}
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
 
               <Pagination links={transfers.links} />
             </div>

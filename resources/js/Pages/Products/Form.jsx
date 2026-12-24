@@ -1,9 +1,21 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout';
-import Breadcrumb from '../../Components/Breadcrumb';
-import { CARD_CLASS, INPUT_CLASS, LABEL_CLASS, SELECT_CLASS } from '../../lib/format';
+import { FormErrors, PageHeader, ProductThumb, ToggleSwitch } from '../../Components/UI';
+import {
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  CARD_CLASS,
+  INPUT_CLASS,
+  LABEL_CLASS,
+  SELECT_CLASS,
+  TEXTAREA_CLASS,
+  formatCurrency,
+  marginPercent,
+} from '../../lib/format';
 
 export default function ProductForm({ product, categories, brands, stores, storeStocks }) {
+  const { settings } = usePage().props;
+  const currency = settings?.currency_symbol || '₱';
   const isEdit = Boolean(product);
 
   const initialStocks = stores.map((store) => ({
@@ -30,6 +42,12 @@ export default function ProductForm({ product, categories, brands, stores, store
     initial_stocks: initialStocks.map(({ store_id, quantity }) => ({ store_id, quantity })),
   });
 
+  const costNum = Number(data.purchase_price || 0);
+  const sellNum = Number(data.selling_price || 0);
+  const unitProfit = sellNum - costNum;
+  const margin = marginPercent(costNum, sellNum);
+  const markup = costNum > 0 ? Math.round(((sellNum - costNum) / costNum) * 1000) / 10 : 0;
+
   const updateInitialStock = (storeId, value) => {
     setData(
       'initial_stocks',
@@ -51,25 +69,21 @@ export default function ProductForm({ product, categories, brands, stores, store
       <Head title={isEdit ? `Edit ${product.name}` : 'Create Product'} />
 
       <main>
-        <div className="mx-auto max-w-4xl p-4 md:p-6">
-          <Breadcrumb pageName={isEdit ? 'Edit Product' : 'Create Product'} />
+        <div className="mx-auto max-w-5xl p-4 md:p-6">
+          <PageHeader
+            title={isEdit ? `Edit ${product.name}` : 'New Product'}
+            subtitle="Define catalog metadata, barcode, PHP pricing, and branch opening stock."
+            breadcrumb={[
+              { label: 'Products', href: '/products' },
+              { label: isEdit ? product.sku : 'New Product' },
+            ]}
+          />
 
-          <div className={CARD_CLASS}>
-            <h3 className="mb-6 text-lg font-semibold text-gray-800 dark:text-white/90">
-              {isEdit ? `Edit Product: ${product.name}` : 'Add New Product'}
-            </h3>
+          <FormErrors errors={errors} />
 
-            {Object.keys(errors).length > 0 && (
-              <div className="mb-5 rounded-xl border border-error-200 bg-error-50 p-4 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-400">
-                <ul className="list-disc space-y-1 pl-5">
-                  {Object.values(errors).map((err, idx) => (
-                    <li key={idx}>{err}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <form onSubmit={submit} className="space-y-5">
+          <form onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Main Details */}
+            <div className={`${CARD_CLASS} space-y-5 lg:col-span-8`}>
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <div className="md:col-span-2">
                   <label htmlFor="name" className={LABEL_CLASS}>
@@ -97,7 +111,7 @@ export default function ProductForm({ product, categories, brands, stores, store
                     value={data.sku}
                     onChange={(e) => setData('sku', e.target.value.toUpperCase())}
                     placeholder="e.g., BEV-KOP-001"
-                    className={INPUT_CLASS}
+                    className={`${INPUT_CLASS} font-mono uppercase`}
                   />
                 </div>
 
@@ -110,8 +124,8 @@ export default function ProductForm({ product, categories, brands, stores, store
                     type="text"
                     value={data.barcode}
                     onChange={(e) => setData('barcode', e.target.value)}
-                    placeholder="Scan or type barcode"
-                    className={INPUT_CLASS}
+                    placeholder="Scan or enter barcode"
+                    className={`${INPUT_CLASS} font-mono`}
                   />
                 </div>
 
@@ -125,7 +139,7 @@ export default function ProductForm({ product, categories, brands, stores, store
                     onChange={(e) => setData('category_id', e.target.value)}
                     className={SELECT_CLASS}
                   >
-                    <option value="">Select category</option>
+                    <option value="">Uncategorized</option>
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
                         {cat.name}
@@ -144,7 +158,7 @@ export default function ProductForm({ product, categories, brands, stores, store
                     onChange={(e) => setData('brand_id', e.target.value)}
                     className={SELECT_CLASS}
                   >
-                    <option value="">Select brand</option>
+                    <option value="">No brand</option>
                     {brands.map((brand) => (
                       <option key={brand.id} value={brand.id}>
                         {brand.name}
@@ -155,7 +169,7 @@ export default function ProductForm({ product, categories, brands, stores, store
 
                 <div>
                   <label htmlFor="purchase_price" className={LABEL_CLASS}>
-                    Purchase / Cost Price (PHP) *
+                    Cost Price ({currency}) *
                   </label>
                   <input
                     id="purchase_price"
@@ -165,13 +179,13 @@ export default function ProductForm({ product, categories, brands, stores, store
                     required
                     value={data.purchase_price}
                     onChange={(e) => setData('purchase_price', e.target.value)}
-                    className={INPUT_CLASS}
+                    className={`${INPUT_CLASS} tabular-nums`}
                   />
                 </div>
 
                 <div>
                   <label htmlFor="selling_price" className={LABEL_CLASS}>
-                    Selling Price (PHP) *
+                    Selling Price ({currency}) *
                   </label>
                   <input
                     id="selling_price"
@@ -181,13 +195,13 @@ export default function ProductForm({ product, categories, brands, stores, store
                     required
                     value={data.selling_price}
                     onChange={(e) => setData('selling_price', e.target.value)}
-                    className={INPUT_CLASS}
+                    className={`${INPUT_CLASS} tabular-nums`}
                   />
                 </div>
 
                 <div>
                   <label htmlFor="low_stock_threshold" className={LABEL_CLASS}>
-                    Low-Stock Alert Threshold *
+                    Low-Stock Threshold *
                   </label>
                   <input
                     id="low_stock_threshold"
@@ -196,13 +210,13 @@ export default function ProductForm({ product, categories, brands, stores, store
                     required
                     value={data.low_stock_threshold}
                     onChange={(e) => setData('low_stock_threshold', e.target.value)}
-                    className={INPUT_CLASS}
+                    className={`${INPUT_CLASS} tabular-nums`}
                   />
                 </div>
 
                 <div>
                   <label htmlFor="unit" className={LABEL_CLASS}>
-                    Unit *
+                    Unit of Measure *
                   </label>
                   <input
                     id="unit"
@@ -210,7 +224,7 @@ export default function ProductForm({ product, categories, brands, stores, store
                     required
                     value={data.unit}
                     onChange={(e) => setData('unit', e.target.value)}
-                    placeholder="pcs, pack, bottle, box, sack"
+                    placeholder="pcs, pack, bottle, sack"
                     className={INPUT_CLASS}
                   />
                 </div>
@@ -224,61 +238,35 @@ export default function ProductForm({ product, categories, brands, stores, store
                     rows={2}
                     value={data.description}
                     onChange={(e) => setData('description', e.target.value)}
-                    className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                  />
-                </div>
-
-                <div className="md:col-span-2">
-                  <label htmlFor="image" className={LABEL_CLASS}>
-                    Product Image
-                  </label>
-                  {isEdit && product?.image && (
-                    <img
-                      src={`/storage/${product.image}`}
-                      alt={product.name}
-                      className="mb-3 h-20 w-20 rounded-xl object-cover"
-                    />
-                  )}
-                  <input
-                    id="image"
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => setData('image', e.target.files[0])}
-                    className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-brand-500 file:px-3 file:py-1.5 file:text-white dark:border-gray-700 dark:text-gray-300"
+                    className={TEXTAREA_CLASS}
                   />
                 </div>
               </div>
 
-              <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-gray-700 dark:text-gray-300">
-                <input
-                  type="checkbox"
-                  checked={data.is_active}
-                  onChange={(e) => setData('is_active', e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-brand-500"
-                />
-                Product is active and sellable in POS
-              </label>
-
               {!isEdit && stores.length > 0 && (
-                <div className="border-t border-gray-200 pt-5 dark:border-gray-800">
-                  <p className="mb-3 text-sm font-semibold text-gray-800 dark:text-white/90">
-                    Initial Opening Stock per Store (Optional)
+                <div className="border-t border-gray-100 pt-5 dark:border-gray-800">
+                  <p className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+                    Initial Opening Stock by Branch
                   </p>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     {initialStocks.map((st) => {
                       const current = data.initial_stocks.find((i) => i.store_id === st.store_id)?.quantity ?? 0;
 
                       return (
-                        <div key={st.store_id} className="rounded-xl border border-gray-200 p-3 dark:border-gray-800">
-                          <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                            {st.store_code} · {st.store_name}
+                        <div
+                          key={st.store_id}
+                          className="rounded-xl border border-gray-200/90 bg-gray-50/70 p-3 dark:border-gray-800 dark:bg-gray-950/40"
+                        >
+                          <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                            <span className="font-mono text-brand-600 dark:text-brand-400">{st.store_code}</span> ·{' '}
+                            {st.store_name}
                           </label>
                           <input
                             type="number"
                             min="0"
                             value={current}
                             onChange={(e) => updateInitialStock(st.store_id, e.target.value)}
-                            className={INPUT_CLASS}
+                            className={`${INPUT_CLASS} tabular-nums`}
                           />
                         </div>
                       );
@@ -287,44 +275,103 @@ export default function ProductForm({ product, categories, brands, stores, store
                 </div>
               )}
 
+              <div className="flex items-center gap-3 border-t border-gray-100 pt-5 dark:border-gray-800">
+                <button type="submit" disabled={processing} className={BTN_PRIMARY}>
+                  {processing ? 'Saving...' : isEdit ? 'Update Product' : 'Save Product'}
+                </button>
+                <Link href="/products" className={BTN_SECONDARY}>
+                  Cancel
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Sidebar: Live Margin Preview & Media */}
+            <div className="space-y-5 lg:col-span-4">
+              <div className={CARD_CLASS}>
+                <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Live Pricing Economics
+                </h4>
+
+                <div className="space-y-3 rounded-xl bg-gray-50 p-4 tabular-nums dark:bg-gray-950/60">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-500">Profit / Unit</span>
+                    <span
+                      className={`font-bold ${
+                        unitProfit >= 0 ? 'text-success-600 dark:text-success-400' : 'text-error-600'
+                      }`}
+                    >
+                      {formatCurrency(unitProfit, currency)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-500">Gross Margin</span>
+                    <span className="font-bold text-gray-900 dark:text-white">{margin}%</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-500">Markup on Cost</span>
+                    <span className="font-semibold text-gray-700 dark:text-gray-300">{markup}%</span>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <ToggleSwitch
+                    checked={data.is_active}
+                    onChange={(val) => setData('is_active', val)}
+                    label="Active in POS"
+                    description="Sellable at branch registers"
+                  />
+                </div>
+              </div>
+
+              <div className={CARD_CLASS}>
+                <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Product Image
+                </h4>
+                <div className="mb-3 flex items-center gap-3">
+                  <ProductThumb name={data.name || 'New'} image={product?.image} size="lg" />
+                  <p className="text-xs text-gray-500">
+                    Upload JPG/PNG (max 2MB). Monogram badge shows automatically when no image is set.
+                  </p>
+                </div>
+                <input
+                  id="image"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setData('image', e.target.files[0])}
+                  className="block w-full rounded-xl border border-gray-300 px-3 py-2 text-xs text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-500 file:px-3 file:py-1.5 file:font-semibold file:text-white dark:border-gray-700 dark:text-gray-300"
+                />
+              </div>
+
               {isEdit && stores.length > 0 && (
-                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900/40">
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-gray-800 dark:text-white/90">Current Stock by Branch</p>
-                    <Link href="/inventory" className="text-xs font-medium text-brand-500 hover:underline">
-                      Adjust in Inventory →
+                <div className={CARD_CLASS}>
+                  <div className="mb-3 flex items-center justify-between">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      Branch Stock Snapshot
+                    </h4>
+                    <Link href="/inventory" className="text-xs font-semibold text-brand-600 hover:underline">
+                      Adjust →
                     </Link>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="space-y-2">
                     {initialStocks.map((st) => (
-                      <span
+                      <div
                         key={st.store_id}
-                        className="rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-theme-xs dark:bg-gray-800 dark:text-gray-200"
+                        className="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2 text-xs dark:bg-gray-950/50"
                       >
-                        {st.store_code}: <strong>{st.quantity}</strong> {data.unit}
-                      </span>
+                        <span className="font-medium text-gray-700 dark:text-gray-300">
+                          <span className="font-mono font-bold text-gray-900 dark:text-white">{st.store_code}</span> ·{' '}
+                          {st.store_name}
+                        </span>
+                        <span className="font-bold tabular-nums text-gray-900 dark:text-white">
+                          {st.quantity} {data.unit}
+                        </span>
+                      </div>
                     ))}
                   </div>
                 </div>
               )}
-
-              <div className="flex items-center gap-3 pt-2">
-                <button
-                  type="submit"
-                  disabled={processing}
-                  className="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60"
-                >
-                  {processing ? 'Saving...' : isEdit ? 'Update Product' : 'Save Product'}
-                </button>
-                <Link
-                  href="/products"
-                  className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300"
-                >
-                  Cancel
-                </Link>
-              </div>
-            </form>
-          </div>
+            </div>
+          </form>
         </div>
       </main>
     </AuthenticatedLayout>

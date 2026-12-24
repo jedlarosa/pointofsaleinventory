@@ -1,7 +1,17 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout';
-import Breadcrumb from '../../Components/Breadcrumb';
-import { CARD_CLASS, INPUT_CLASS, LABEL_CLASS, SELECT_CLASS, formatCurrency } from '../../lib/format';
+import { FormErrors, PageHeader, ToggleSwitch } from '../../Components/UI';
+import { IconPlus, IconTrash } from '../../Components/Icons';
+import {
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  CARD_CLASS,
+  INPUT_CLASS,
+  LABEL_CLASS,
+  SELECT_CLASS,
+  TEXTAREA_CLASS,
+  formatCurrency,
+} from '../../lib/format';
 
 export default function PurchaseCreate({ stores, suppliers, products, today }) {
   const { settings } = usePage().props;
@@ -84,27 +94,26 @@ export default function PurchaseCreate({ stores, suppliers, products, today }) {
 
   return (
     <AuthenticatedLayout>
-      <Head title="Record Purchase" />
+      <Head title="Record Purchase Order" />
 
       <main>
         <div className="mx-auto max-w-4xl p-4 md:p-6">
-          <Breadcrumb pageName="New Purchase Order" />
+          <PageHeader
+            title="New Purchase Order"
+            subtitle="Order stock from a supplier and optionally receive it immediately into your branch ledger."
+            breadcrumb={[
+              { label: 'Purchase Orders', href: '/purchases' },
+              { label: 'New PO' },
+            ]}
+          />
 
           <div className={CARD_CLASS}>
-            <h3 className="mb-6 text-lg font-semibold text-gray-800 dark:text-white/90">Record Supplier Purchase</h3>
+            <FormErrors errors={errors} />
 
-            {Object.keys(errors).length > 0 && (
-              <div className="mb-5 rounded-xl border border-error-200 bg-error-50 p-4 text-sm text-error-700">
-                {Object.values(errors).map((err, i) => (
-                  <p key={i}>{err}</p>
-                ))}
-              </div>
-            )}
-
-            <form onSubmit={submit} className="space-y-5">
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <form onSubmit={submit} className="space-y-6">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div>
-                  <label className={LABEL_CLASS}>Destination Store *</label>
+                  <label className={LABEL_CLASS}>Destination Branch *</label>
                   <select
                     required
                     value={data.store_id}
@@ -113,7 +122,7 @@ export default function PurchaseCreate({ stores, suppliers, products, today }) {
                   >
                     {stores.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.code} - {s.name}
+                        {s.code} — {s.name}
                       </option>
                     ))}
                   </select>
@@ -149,10 +158,15 @@ export default function PurchaseCreate({ stores, suppliers, products, today }) {
 
               {/* Line Items */}
               <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <label className="text-sm font-semibold text-gray-800 dark:text-white/90">Purchase Items *</label>
-                  <button type="button" onClick={addItem} className="text-xs font-semibold text-brand-500 hover:underline">
-                    + Add Product Line
+                <div className="mb-3 flex items-center justify-between">
+                  <h4 className="text-sm font-bold text-gray-900 dark:text-white">Purchase Line Items</h4>
+                  <button
+                    type="button"
+                    onClick={addItem}
+                    className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-300"
+                  >
+                    <IconPlus className="h-3.5 w-3.5" />
+                    Add Product
                   </button>
                 </div>
 
@@ -160,10 +174,10 @@ export default function PurchaseCreate({ stores, suppliers, products, today }) {
                   {data.items.map((item, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-1 gap-3 rounded-xl border border-gray-200 p-3 sm:grid-cols-12 dark:border-gray-800"
+                      className="grid grid-cols-1 gap-3 rounded-2xl border border-gray-200/80 bg-gray-50/60 p-3.5 sm:grid-cols-12 dark:border-gray-800 dark:bg-gray-950/40"
                     >
                       <div className="sm:col-span-5">
-                        <label className="mb-1 block text-xs text-gray-500">Product</label>
+                        <label className={LABEL_CLASS}>Product</label>
                         <select
                           value={item.product_id}
                           onChange={(e) => updateItem(idx, 'product_id', e.target.value)}
@@ -177,18 +191,18 @@ export default function PurchaseCreate({ stores, suppliers, products, today }) {
                         </select>
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs text-gray-500">Qty</label>
+                        <label className={LABEL_CLASS}>Qty</label>
                         <input
                           type="number"
                           min="1"
                           required
                           value={item.quantity_ordered}
                           onChange={(e) => updateItem(idx, 'quantity_ordered', Number(e.target.value))}
-                          className={INPUT_CLASS}
+                          className={`${INPUT_CLASS} text-right font-bold tabular-nums`}
                         />
                       </div>
                       <div className="sm:col-span-3">
-                        <label className="mb-1 block text-xs text-gray-500">Unit Cost ({currency})</label>
+                        <label className={LABEL_CLASS}>Unit Cost ({currency})</label>
                         <input
                           type="number"
                           step="0.01"
@@ -196,20 +210,20 @@ export default function PurchaseCreate({ stores, suppliers, products, today }) {
                           required
                           value={item.unit_cost}
                           onChange={(e) => updateItem(idx, 'unit_cost', e.target.value)}
-                          className={INPUT_CLASS}
+                          className={`${INPUT_CLASS} text-right tabular-nums`}
                         />
                       </div>
-                      <div className="flex items-end justify-between sm:col-span-2">
-                        <span className="pb-2.5 text-sm font-bold text-gray-900 dark:text-white">
+                      <div className="flex items-end justify-between gap-2 sm:col-span-2">
+                        <span className="pb-2 text-sm font-bold tabular-nums text-gray-900 dark:text-white">
                           {formatCurrency(Number(item.quantity_ordered) * Number(item.unit_cost), currency)}
                         </span>
                         {data.items.length > 1 && (
                           <button
                             type="button"
                             onClick={() => removeItem(idx)}
-                            className="h-11 rounded-lg border border-error-400 px-2.5 text-xs text-error-600"
+                            className="flex h-10.5 w-9 items-center justify-center rounded-xl border border-error-200 text-error-600 hover:bg-error-50 dark:border-error-500/30"
                           >
-                            ×
+                            <IconTrash className="h-4 w-4" />
                           </button>
                         )}
                       </div>
@@ -219,45 +233,40 @@ export default function PurchaseCreate({ stores, suppliers, products, today }) {
               </div>
 
               <div>
-                <label className={LABEL_CLASS}>Notes / Supplier Invoice #</label>
+                <label className={LABEL_CLASS}>Supplier Invoice / Delivery Notes</label>
                 <textarea
                   rows={2}
                   value={data.notes}
                   onChange={(e) => setData('notes', e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                  placeholder="Optional delivery receipt #, supplier invoice reference"
+                  className={TEXTAREA_CLASS}
                 />
               </div>
 
-              <div className="flex flex-col gap-3 rounded-xl bg-gray-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-gray-900/50">
-                <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-gray-700 dark:text-gray-300">
-                  <input
-                    type="checkbox"
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center">
+                <div className="md:col-span-7">
+                  <ToggleSwitch
                     checked={data.receive_now}
-                    onChange={(e) => setData('receive_now', e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300 text-brand-500"
+                    onChange={(val) => setData('receive_now', val)}
+                    label="Receive stock immediately"
+                    description="Adds all ordered units to branch inventory right away and updates latest cost price."
                   />
-                  Receive purchased stock into store inventory immediately
-                </label>
-                <div className="text-right">
-                  <p className="text-xs text-gray-500">Total Purchase Cost</p>
-                  <p className="text-xl font-bold text-brand-600 dark:text-brand-400">
+                </div>
+                <div className="rounded-2xl bg-gray-950 px-5 py-4 text-right text-white md:col-span-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                    Total Purchase Cost
+                  </p>
+                  <p className="mt-0.5 text-2xl font-extrabold tabular-nums">
                     {formatCurrency(totalCost, currency)}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <button
-                  type="submit"
-                  disabled={processing}
-                  className="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60"
-                >
+              <div className="flex items-center gap-3 border-t border-gray-100 pt-5 dark:border-gray-800">
+                <button type="submit" disabled={processing} className={BTN_PRIMARY}>
                   {processing ? 'Saving...' : 'Save Purchase Order'}
                 </button>
-                <Link
-                  href="/purchases"
-                  className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-300"
-                >
+                <Link href="/purchases" className={BTN_SECONDARY}>
                   Cancel
                 </Link>
               </div>

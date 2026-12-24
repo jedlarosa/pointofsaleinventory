@@ -1,9 +1,20 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout';
-import Breadcrumb from '../../Components/Breadcrumb';
 import Pagination from '../../Components/Pagination';
-import { CARD_CLASS, INPUT_CLASS, SELECT_CLASS, formatDateTime, movementTypeLabel } from '../../lib/format';
+import { EmptyState, PageHeader } from '../../Components/UI';
+import { IconFilter, IconHistory } from '../../Components/Icons';
+import {
+  BTN_PRIMARY,
+  CARD_CLASS,
+  INPUT_CLASS,
+  SELECT_CLASS,
+  TABLE_WRAP_CLASS,
+  TH_CLASS,
+  formatDateTime,
+  movementBadgeClass,
+  movementTypeLabel,
+} from '../../lib/format';
 
 const movementTypes = [
   'initial_stock',
@@ -35,24 +46,24 @@ export default function InventoryMovements({ movements, stores, products, filter
 
   return (
     <AuthenticatedLayout>
-      <Head title="Inventory History" />
+      <Head title="Stock Movement History" />
 
       <main>
         <div className="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
-          <Breadcrumb pageName="Stock Movement History" />
+          <PageHeader
+            title="Stock Movement History"
+            subtitle="Complete chronological inventory ledger tracking every sale deduction, PO receive, transfer, and adjustment."
+            breadcrumb={[
+              { label: 'Inventory', href: '/inventory' },
+              { label: 'Stock History' },
+            ]}
+          />
 
           <div className={CARD_CLASS}>
-            <div className="mb-5">
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">Inventory Audit Trail</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Complete chronological log of sales deductions, purchase receipts, transfers, and adjustments.
-              </p>
-            </div>
-
-            <form onSubmit={submitFilter} className="mb-6 grid grid-cols-1 gap-3 md:grid-cols-12">
-              <div className="md:col-span-2">
+            <form onSubmit={submitFilter} className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+              <div className="lg:col-span-2">
                 <select value={storeId} onChange={(e) => setStoreId(e.target.value)} className={SELECT_CLASS}>
-                  <option value="">All Stores</option>
+                  <option value="">All Branches</option>
                   {stores.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.code}
@@ -60,7 +71,7 @@ export default function InventoryMovements({ movements, stores, products, filter
                   ))}
                 </select>
               </div>
-              <div className="md:col-span-3">
+              <div className="lg:col-span-3">
                 <select value={productId} onChange={(e) => setProductId(e.target.value)} className={SELECT_CLASS}>
                   <option value="">All Products</option>
                   {products.map((p) => (
@@ -70,7 +81,7 @@ export default function InventoryMovements({ movements, stores, products, filter
                   ))}
                 </select>
               </div>
-              <div className="md:col-span-2">
+              <div className="lg:col-span-2">
                 <select value={type} onChange={(e) => setType(e.target.value)} className={SELECT_CLASS}>
                   <option value="">All Types</option>
                   {movementTypes.map((t) => (
@@ -80,91 +91,102 @@ export default function InventoryMovements({ movements, stores, products, filter
                   ))}
                 </select>
               </div>
-              <div className="md:col-span-2">
+              <div className="lg:col-span-2">
                 <input
                   type="date"
+                  aria-label="Date from"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
                   className={INPUT_CLASS}
                 />
               </div>
-              <div className="md:col-span-2">
+              <div className="lg:col-span-2">
                 <input
                   type="date"
+                  aria-label="Date to"
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
                   className={INPUT_CLASS}
                 />
               </div>
-              <div className="md:col-span-1">
-                <button
-                  type="submit"
-                  className="h-11 w-full rounded-lg bg-brand-500 text-sm font-medium text-white hover:bg-brand-600"
-                >
-                  Filter
+              <div className="sm:col-span-2 lg:col-span-1">
+                <button type="submit" aria-label="Apply filters" className={`${BTN_PRIMARY} w-full px-3`}>
+                  <IconFilter className="h-4 w-4" />
                 </button>
               </div>
             </form>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
+            <div className={TABLE_WRAP_CLASS}>
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
-                  <thead className="bg-gray-50 dark:bg-gray-900/40">
+                  <thead className="bg-gray-50 dark:bg-gray-900/60">
                     <tr>
-                      {['Date/Time', 'Store', 'Product', 'Type', 'Change', 'Before → After', 'User', 'Notes'].map(
-                        (h) => (
-                          <th
-                            key={h}
-                            className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400"
-                          >
-                            {h}
-                          </th>
-                        ),
-                      )}
+                      <th className={TH_CLASS}>Timestamp</th>
+                      <th className={TH_CLASS}>Branch</th>
+                      <th className={TH_CLASS}>Product</th>
+                      <th className={TH_CLASS}>Event Type</th>
+                      <th className={`${TH_CLASS} text-right`}>Delta</th>
+                      <th className={`${TH_CLASS} text-right`}>Balance</th>
+                      <th className={TH_CLASS}>User</th>
+                      <th className={TH_CLASS}>Notes</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 bg-white text-sm dark:divide-gray-800 dark:bg-transparent">
-                    {movements.data.length === 0 && (
+                  <tbody className="divide-y divide-gray-100 bg-white text-sm tabular-nums dark:divide-gray-800 dark:bg-transparent">
+                    {movements.data.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
-                          No stock movements found.
+                        <td colSpan={8}>
+                          <EmptyState
+                            icon={<IconHistory className="h-5 w-5" />}
+                            title="No movements found"
+                            description="Inventory events matching your filters will appear here."
+                          />
                         </td>
                       </tr>
+                    ) : (
+                      movements.data.map((m) => (
+                        <tr key={m.id} className="transition hover:bg-gray-50/70 dark:hover:bg-white/[0.02]">
+                          <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-500">
+                            {formatDateTime(m.created_at)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                              {m.store?.code}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-semibold text-gray-900 dark:text-white">{m.product?.name}</p>
+                            <p className="font-mono text-[11px] text-gray-400">{m.product?.sku}</p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${movementBadgeClass(
+                                m.type,
+                              )}`}
+                            >
+                              {movementTypeLabel(m.type)}
+                            </span>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right">
+                            <span
+                              className={`inline-block rounded-lg px-2 py-0.5 font-mono text-xs font-bold ${
+                                m.quantity_change > 0
+                                  ? 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-400'
+                                  : 'bg-error-50 text-error-700 dark:bg-error-500/15 dark:text-error-400'
+                              }`}
+                            >
+                              {m.quantity_change > 0 ? `+${m.quantity_change}` : m.quantity_change}
+                            </span>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right text-xs text-gray-500">
+                            {m.quantity_before} → <strong className="text-gray-900 dark:text-white">{m.quantity_after}</strong>
+                          </td>
+                          <td className="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">{m.user?.name}</td>
+                          <td className="max-w-xs truncate px-4 py-3 text-xs text-gray-500" title={m.notes ?? ''}>
+                            {m.notes || '—'}
+                          </td>
+                        </tr>
+                      ))
                     )}
-
-                    {movements.data.map((m) => (
-                      <tr key={m.id}>
-                        <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-500">
-                          {formatDateTime(m.created_at)}
-                        </td>
-                        <td className="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">{m.store?.code}</td>
-                        <td className="px-4 py-3">
-                          <p className="font-medium text-gray-900 dark:text-white">{m.product?.name}</p>
-                          <p className="font-mono text-xs text-gray-400">{m.product?.sku}</p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                            {movementTypeLabel(m.type)}
-                          </span>
-                        </td>
-                        <td
-                          className={`px-4 py-3 font-bold ${
-                            m.quantity_change > 0
-                              ? 'text-success-600 dark:text-success-400'
-                              : 'text-error-600 dark:text-error-400'
-                          }`}
-                        >
-                          {m.quantity_change > 0 ? `+${m.quantity_change}` : m.quantity_change}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-600 dark:text-gray-300">
-                          {m.quantity_before} → <strong>{m.quantity_after}</strong>
-                        </td>
-                        <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{m.user?.name}</td>
-                        <td className="max-w-xs truncate px-4 py-3 text-xs text-gray-500" title={m.notes ?? ''}>
-                          {m.notes || '—'}
-                        </td>
-                      </tr>
-                    ))}
                   </tbody>
                 </table>
               </div>

@@ -3,7 +3,9 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useTheme } from '../lib/ThemeContext';
 import useClickOutside from '../lib/useClickOutside';
 import { roleBadgeClass } from '../lib/format';
+import { Avatar } from './UI';
 import {
+  IconBrandMark,
   IconChevronDown,
   IconClose,
   IconHamburger,
@@ -65,17 +67,15 @@ export default function Header({ sidebarToggle, onToggleSidebar }) {
   };
 
   return (
-    <header className="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900">
+    <header className="sticky top-0 z-99999 flex w-full border-b border-gray-200/90 bg-white/95 backdrop-blur-md dark:border-gray-800 dark:bg-gray-950/90">
       <div className="flex grow flex-col items-center justify-between lg:flex-row lg:px-6">
-        <div className="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800">
-          {/* Hamburger Toggle BTN */}
+        <div className="flex w-full items-center justify-between gap-2 px-3 py-3 sm:gap-4 lg:justify-normal lg:px-0 lg:py-3.5">
+          {/* Sidebar Toggle */}
           <button
             type="button"
             onClick={onToggleSidebar}
             aria-label="Toggle sidebar"
-            className={`z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400 ${
-              sidebarToggle ? 'bg-gray-100 dark:bg-gray-800 lg:bg-transparent dark:lg:bg-transparent' : ''
-            }`}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 transition hover:bg-gray-50 hover:text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
           >
             <IconHamburger className="hidden fill-current lg:block" />
             <IconMenuLines className={`fill-current lg:hidden ${sidebarToggle ? 'hidden' : 'block'}`} />
@@ -83,8 +83,8 @@ export default function Header({ sidebarToggle, onToggleSidebar }) {
           </button>
 
           <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
-            <img className="h-8 w-8" src="/images/logo/logo-icon.svg" alt="Logo" />
-            <span className="text-sm font-bold text-gray-800 dark:text-white">
+            <IconBrandMark className="h-8 w-8" />
+            <span className="text-sm font-bold text-gray-900 dark:text-white">
               {settings?.business_name || 'TindahanPH'}
             </span>
           </Link>
@@ -92,44 +92,51 @@ export default function Header({ sidebarToggle, onToggleSidebar }) {
           <button
             type="button"
             onClick={() => setMenuToggle((value) => !value)}
-            aria-label="Toggle user menu"
-            className={`z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800 ${
-              menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''
-            }`}
+            aria-label="Toggle actions menu"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-gray-600 hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
           >
             <IconMenuDots className="fill-current" />
           </button>
 
+          {/* Command-style Global Search */}
           <div className="hidden lg:block">
             <form onSubmit={handleGlobalSearch}>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2">
-                  <IconSearch className="fill-gray-500 dark:fill-gray-400" />
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                  <IconSearch className="h-4.5 w-4.5 fill-current" />
                 </span>
                 <input
                   ref={searchRef}
                   type="text"
                   value={searchValue}
                   onChange={(event) => setSearchValue(event.target.value)}
-                  placeholder={user?.role === 'cashier' ? 'Search receipt or customer... (Ctrl+K)' : 'Search product name, SKU, or barcode... (Ctrl+K)'}
+                  placeholder={
+                    user?.role === 'cashier'
+                      ? 'Find receipt number or customer...'
+                      : 'Search products, SKU, or barcode...'
+                  }
                   id="search-input"
-                  className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pl-12 pr-4 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[400px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                  className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50/70 py-2 pl-10 pr-16 text-sm text-gray-800 transition placeholder:text-gray-400 focus:border-brand-300 focus:bg-white focus:outline-hidden focus:ring-3 focus:ring-brand-500/15 xl:w-[390px] dark:border-gray-800 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-500 dark:focus:border-brand-600"
                 />
+                <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-gray-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-gray-400 dark:border-gray-700 dark:bg-gray-800">
+                  Ctrl K
+                </kbd>
               </div>
             </form>
           </div>
         </div>
 
+        {/* Right Utility Strip */}
         <div
-          className={`shadow-theme-md w-full items-center justify-between gap-3 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none ${
+          className={`w-full items-center justify-between gap-3 border-t border-gray-100 px-4 py-3 lg:flex lg:justify-end lg:border-t-0 lg:px-0 lg:py-0 dark:border-gray-800 ${
             menuToggle ? 'flex' : 'hidden'
           }`}
         >
-          <div className="flex items-center gap-2 2xsm:gap-3">
+          <div className="flex items-center gap-2.5">
             {canUsePos && (
               <Link
                 href="/pos"
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-3.5 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600"
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white shadow-theme-xs transition hover:bg-brand-600 active:scale-[0.98]"
               >
                 <IconPos className="h-4 w-4" />
                 <span>Open POS</span>
@@ -140,79 +147,83 @@ export default function Header({ sidebarToggle, onToggleSidebar }) {
               type="button"
               onClick={toggle}
               aria-label="Toggle dark mode"
-              className="hover:text-dark-900 relative flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 transition hover:bg-gray-50 hover:text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
             >
-              <IconSun className={`hidden fill-current ${isDark ? 'block' : ''}`} />
-              <IconMoon className={`fill-current ${isDark ? 'hidden' : ''}`} />
+              <IconSun className={`hidden h-4.5 w-4.5 fill-current ${isDark ? 'block' : ''}`} />
+              <IconMoon className={`h-4.5 w-4.5 fill-current ${isDark ? 'hidden' : ''}`} />
             </button>
           </div>
 
-          {/* User Area */}
+          <div className="hidden h-6 w-px bg-gray-200 lg:block dark:bg-gray-800" />
+
+          {/* User Dropdown */}
           <div ref={dropdownRef} className="relative">
             <button
               type="button"
               onClick={() => setDropdownOpen((value) => !value)}
-              className="flex items-center text-gray-700 dark:text-gray-300"
+              className="flex items-center gap-2.5 rounded-xl p-1 pr-2 text-left transition hover:bg-gray-100/80 dark:hover:bg-white/5"
             >
-              {user?.profile_picture ? (
-                <span className="mr-3 h-10 w-10 overflow-hidden rounded-full border border-gray-200 dark:border-gray-700">
-                  <img src={`/storage/${user.profile_picture}`} alt={user.name} className="h-full w-full object-cover" />
-                </span>
-              ) : (
-                <span className="mr-3 flex h-10 w-10 items-center justify-center rounded-full bg-brand-500 text-sm font-semibold text-white">
-                  {(user?.name || 'U').charAt(0).toUpperCase()}
-                </span>
-              )}
+              <Avatar name={user?.name} image={user?.profile_picture} size="sm" />
 
-              <div className="mr-2 hidden text-left sm:block">
-                <span className="text-theme-sm block font-medium leading-tight text-gray-800 dark:text-white/90">
+              <div className="hidden sm:block">
+                <p className="text-sm font-semibold leading-tight text-gray-800 dark:text-white/90">
                   {user?.name ?? 'User'}
-                </span>
-                <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${roleBadgeClass(user?.role)}`}>
+                </p>
+                <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
                   {user?.role_label ?? user?.role}
-                </span>
+                </p>
               </div>
 
               <IconChevronDown
-                className={`stroke-gray-500 transition-transform dark:stroke-gray-400 ${dropdownOpen ? 'rotate-180' : ''}`}
+                className={`h-4 w-4 text-gray-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}
               />
             </button>
 
             {dropdownOpen && (
-              <div className="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[14px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800">
-                <div className="px-2 pb-1">
-                  <span className="text-theme-sm block font-semibold text-gray-800 dark:text-white/90">
-                    {user?.name}
-                  </span>
-                  <span className="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400">
-                    @{user?.username} · {user?.email}
-                  </span>
-                  {user?.stores?.length > 0 && (
-                    <span className="mt-1.5 block text-[11px] text-gray-500 dark:text-gray-400">
-                      Stores: {user.stores.map((s) => s.code).join(', ')}
+              <div className="shadow-theme-lg absolute right-0 mt-2.5 flex w-[270px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
+                <div className="rounded-xl bg-gray-50 p-3 dark:bg-gray-800/70">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm font-semibold text-gray-900 dark:text-white">
+                      {user?.name}
                     </span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${roleBadgeClass(user?.role)}`}>
+                      {user?.role_label}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
+                    @{user?.username} · {user?.email}
+                  </p>
+                  {user?.stores?.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {user.stores.map((s) => (
+                        <span
+                          key={s.id}
+                          className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-gray-600 shadow-theme-xs dark:bg-gray-900 dark:text-gray-300"
+                        >
+                          {s.code}
+                        </span>
+                      ))}
+                    </div>
                   )}
                 </div>
 
-                <ul className="flex flex-col gap-1 border-b border-gray-200 pb-3 pt-3 dark:border-gray-800">
-                  <li>
-                    <Link
-                      href="/profile"
-                      onClick={() => setDropdownOpen(false)}
-                      className="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white"
-                    >
-                      <IconUsers className="h-5 w-5 text-gray-500 group-hover:text-gray-700 dark:text-gray-400" />
-                      My Profile
-                    </Link>
-                  </li>
-                </ul>
+                <div className="mt-2 flex flex-col gap-1 border-b border-gray-100 pb-2 dark:border-gray-800">
+                  <Link
+                    href="/profile"
+                    onClick={() => setDropdownOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
+                  >
+                    <IconUsers className="h-4.5 w-4.5 text-gray-400" />
+                    My Profile
+                  </Link>
+                </div>
 
                 <button
                   type="button"
                   onClick={logout}
-                  className="group text-theme-sm mt-2 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-error-600 hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-500/10"
+                  className="mt-2 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-error-600 hover:bg-error-50 dark:text-error-400 dark:hover:bg-error-500/10"
                 >
-                  <IconLogout className="h-5 w-5" />
+                  <IconLogout className="h-4.5 w-4.5" />
                   Sign Out
                 </button>
               </div>

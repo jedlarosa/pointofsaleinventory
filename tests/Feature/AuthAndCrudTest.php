@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Store;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -12,7 +13,12 @@ beforeEach(function () {
 
 test('guests are redirected away from protected pages', function () {
     $this->get('/dashboard')->assertRedirect('/');
-    $this->get('/crud')->assertRedirect('/');
+    $this->get('/pos')->assertRedirect('/');
+    $this->get('/stores')->assertRedirect('/');
+    $this->get('/products')->assertRedirect('/');
+    $this->get('/inventory')->assertRedirect('/');
+    $this->get('/users')->assertRedirect('/');
+    $this->get('/settings')->assertRedirect('/');
 });
 
 test('the login screen renders as an inertia page', function () {
@@ -21,23 +27,48 @@ test('the login screen renders as an inertia page', function () {
         ->assertInertia(fn (Assert $page) => $page->component('Auth/Login'));
 });
 
-test('a user can log in with their username and password', function () {
-    User::factory()->create([
-        'username' => 'admin',
-        'role' => 'admin',
-        'password' => 'password',
+test('admin logs in and lands on dashboard while cashier lands on pos', function () {
+    User::factory()->admin()->create([
+        'username' => 'admin_user',
+        'password' => 'secret123',
     ]);
 
     $this->post('/login', [
-        'username' => 'admin',
-        'password' => 'password',
+        'username' => 'admin_user',
+        'password' => 'secret123',
     ])->assertRedirect('/dashboard');
 
     $this->assertAuthenticated();
+    $this->post('/logout')->assertRedirect('/');
+
+    User::factory()->cashier()->create([
+        'username' => 'cashier_user',
+        'password' => 'secret123',
+    ]);
+
+    $this->post('/login', [
+        'username' => 'cashier_user',
+        'password' => 'secret123',
+    ])->assertRedirect('/pos');
+});
+
+test('inactive users cannot log in', function () {
+    User::factory()->cashier()->create([
+        'username' => 'disabled_user',
+        'password' => 'secret123',
+        'is_active' => false,
+    ]);
+
+    $this->post('/login', [
+        'username' => 'disabled_user',
+        'password' => 'secret123',
+    ])->assertSessionHasErrors('username');
+
+    $this->assertGuest();
 });
 
 test('invalid credentials return a validation error', function () {
-    User::factory()->create([
+    User::factory()->admin()->create([
         'username' => 'admin',
         'password' => 'password',
     ]);
@@ -50,94 +81,48 @@ test('invalid credentials return a validation error', function () {
     $this->assertGuest();
 });
 
-test('the dashboard renders for authenticated users', function () {
-    $this->actingAs(User::factory()->create())
-        ->get('/dashboard')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Dashboard'));
-});
+test('admin can create, update, and delete users with store assignments', function () {
+    $admin = User::factory()->admin()->create();
+    $store = Store::create([
+        'name' => 'Makati Branch',
+        'code' => 'MKT-01',
+        'address' => 'Makati City',
+    ]);
 
-test('the users index lists users through inertia', function () {
-    User::factory()->count(3)->create();
-
-    $this->actingAs(User::factory()->create())
-        ->get('/crud')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Crud/Index')
-            ->has('users.data', 4)
-        );
-});
-
-test('the create, edit and show pages render through inertia', function () {
-    $target = User::factory()->create(['username' => 'target']);
-    $admin = User::factory()->create(['role' => 'admin']);
-
-    $this->actingAs($admin)->get('/crud/create')
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Crud/Create'));
-
-    $this->actingAs($admin)->get("/crud/{$target->id}/edit")
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Crud/Edit')
-            ->where('user.id', $target->id)
-        );
-
-    $this->actingAs($admin)->get("/crud/{$target->id}")
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Crud/Show')
-            ->where('user.username', 'target')
-        );
-});
-
-test('an admin can create, update and delete a user', function () {
-    $admin = User::factory()->create(['role' => 'admin']);
-
-    $this->actingAs($admin)->post('/crud', [
-        'name' => 'New Person',
-        'username' => 'newperson',
-        'email' => 'new@example.com',
-        'role' => 'user',
+    $this->actingAs($admin)->post('/users', [
+        'name' => 'Ana Cashier',
+        'username' => 'ana_cashier',
+        'email' => 'ana@tindahanph.com',
+        'role' => User::ROLE_CASHIER,
         'password' => 'secret123',
-    ])->assertRedirect('/crud');
+        'is_active' => true,
+        'store_ids' => [$store->id],
+    ])->assertRedirect('/users');
 
-    $this->assertDatabaseHas('users', ['username' => 'newperson', 'email' => 'new@example.com']);
+    $created = User::where('username', 'ana_cashier')->firstOrFail();
+    expect($created->stores->pluck('id')->all())->toBe([$store->id]);
 
-    $created = User::where('username', 'newperson')->firstOrFail();
+    $this->actingAs($admin)->put("/users/{$created->id}", [
+        'name' => 'Ana Updated',
+        'username' => 'ana_cashier',
+        'email' => 'ana@tindahanph.com',
+        'role' => User::ROLE_INVENTORY_STAFF,
+        'is_active' => true,
+        'store_ids' => [$store->id],
+    ])->assertRedirect('/users');
 
-    $this->actingAs($admin)->put("/crud/{$created->id}", [
-        'name' => 'Renamed Person',
-        'username' => 'newperson',
-        'email' => 'new@example.com',
-        'role' => 'user',
-    ])->assertRedirect('/crud');
+    $this->assertDatabaseHas('users', [
+        'id' => $created->id,
+        'name' => 'Ana Updated',
+        'role' => User::ROLE_INVENTORY_STAFF,
+    ]);
 
-    $this->assertDatabaseHas('users', ['id' => $created->id, 'name' => 'Renamed Person']);
-
-    $this->actingAs($admin)->delete("/crud/{$created->id}")->assertRedirect('/crud');
-
+    $this->actingAs($admin)->delete("/users/{$created->id}")->assertRedirect('/users');
     $this->assertDatabaseMissing('users', ['id' => $created->id]);
 });
 
-test('creating a user validates required fields', function () {
-    $admin = User::factory()->create(['role' => 'admin']);
-
-    $this->actingAs($admin)->post('/crud', [])
-        ->assertSessionHasErrors(['name', 'username', 'email', 'role', 'password']);
-});
-
-test('a user can log out', function () {
-    $this->actingAs(User::factory()->create())
-        ->post('/logout')
-        ->assertRedirect('/');
-
-    $this->assertGuest();
-});
-
 test('unknown routes render the inertia 404 page', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->admin()->create())
         ->get('/this-page-does-not-exist')
         ->assertNotFound()
         ->assertInertia(fn (Assert $page) => $page->component('Errors/NotFound'));

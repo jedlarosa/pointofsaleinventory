@@ -1,83 +1,73 @@
-# baseplate-react
+# Multi-Store Inventory & POS System (Philippines)
 
-A Laravel starter kit ("baseplate") built with **Inertia.js + React 19** and **Tailwind CSS v4**. It ships with authentication, a dashboard, and a full CRUD example to build on.
+A modern, responsive Multi-Store Inventory and Point of Sale (POS) web application built on the `baseplate-react` starter template (**Laravel 13 + Inertia.js + React 19 + Tailwind CSS v4 + MySQL**), localized for small businesses in the Philippines (`PHP / ₱`, `Asia/Manila`, `YYYY-MM-DD`, configurable 12% VAT, Cash/GCash/Maya/Card/Bank Transfer).
 
-## Stack
+## Features
 
-- PHP 8.3 / Laravel 13
-- Inertia.js (`@inertiajs/react`) with React 19
-- Tailwind CSS v4 (via `@tailwindcss/vite`) + Vite 7
-- MySQL (database: `baseplate2` — see `.env`)
-- Pest for testing, Laravel Pint for formatting
-- UI extras already installed: ApexCharts, FullCalendar, jsvectormap, flatpickr, dropzone
+- **Dashboard**: Total sales, today's sales, total products, low-stock alerts, active stores, 7-day sales chart, branch breakdown, and recent transactions.
+- **Store Management**: Multi-branch CRUD, employee-to-store assignment, per-store inventory view, and per-store sales history.
+- **Product Catalog**: Products with SKU, barcode support, categories, brands, purchase/selling prices, low-stock thresholds, product images, and branch stock visibility.
+- **Inventory Management**: Per-store stock tracking, stock adjustments (with negative-stock protection unless explicitly enabled), atomic store-to-store stock transfers, low-stock alerts, and full movement history with responsible user tracking.
+- **Point of Sale (POS)**: Fast checkout with barcode scanner support, product search & category filtering, cart quantity controls, fixed/% discounts, configurable VAT (inclusive/exclusive), multi/split payment methods (Cash, GCash, Maya, Card, Bank Transfer, and custom methods), automatic stock deduction, printable thermal/A4 receipts, and authorized void/refund workflows.
+- **Suppliers & Purchases**: Supplier directory, purchase order creation, partial/full stock receiving into store inventory, purchase cost tracking, and PO history.
+- **Role-Based Access Control (RBAC)**:
+  - **Admin**: Full system access across all stores and settings.
+  - **Manager**: Manage assigned stores, employees, inventory, POS, void/refunds, purchases, and reports.
+  - **Cashier**: Process POS sales and view transactions for assigned stores.
+  - **Inventory Staff**: Manage products, stock adjustments, transfers, suppliers, and purchases for assigned stores.
+- **Reports & Exports**: Daily/weekly/monthly sales, sales per store, best-selling products, inventory valuation, low-stock reports, and profit/margin reports — exportable to **CSV** and **Excel (`.xls`)**.
+- **Philippine Localization & Settings**: Business details & TIN, currency (`PHP / ₱`), timezone (`Asia/Manila`), configurable VAT, negative-stock toggle, receipt header/footer, and configurable payment methods.
 
-## Getting started
+## Setup
 
-```bash
-composer setup   # composer install, .env, key:generate, migrate, npm install, npm run build
-composer dev     # runs server + queue + vite concurrently
-```
+### Requirements
+- PHP 8.3+ with `pdo_mysql`, `zip`
+- Composer 2+
+- Node.js 20+ & npm
+- MySQL (database: `inventory`)
 
-Or step by step:
+### Installation
 
 ```bash
 composer install
 cp .env.example .env
+# Ensure .env points to MySQL:
+# DB_CONNECTION=mysql
+# DB_DATABASE=inventory
+# DB_USERNAME=root
+# DB_PASSWORD=
+
 php artisan key:generate
-php artisan migrate
+php artisan storage:link
+php artisan migrate --seed
 npm install
+npm run build
+```
+
+Run in development:
+
+```bash
+composer dev
+```
+
+Or run servers separately:
+
+```bash
+php artisan serve
 npm run dev
 ```
 
-Then open http://localhost:8000.
+## Seeded Demo Accounts
 
-## Where to edit what
-
-| What you want to change | Location |
-| --- | --- |
-| Routes / URLs | `routes/web.php` |
-| Controllers | `app/Http/Controllers/` (`Auth/Login.php`, `Dashboard.php`, `CRUD.php`) |
-| Models | `app/Models/` |
-| Migrations & seeders | `database/migrations/`, `database/seeders/` |
-| Eloquent factories | `database/factories/` |
-| Pages (Inertia) | `resources/js/Pages/` — file name = page name (`Inertia::render('Crud/Index')` → `Pages/Crud/Index.jsx`) |
-| Reusable UI components | `resources/js/Components/` |
-| Page layouts | `resources/js/Layouts/` (`AuthenticatedLayout.jsx`, `GuestLayout.jsx`) |
-| Theme / dark mode | `resources/js/lib/ThemeContext.jsx` |
-| Chart configs | `resources/js/charts/options.js` |
-| Global styles | `resources/css/style.css` (entry), `resources/css/app.css` |
-| Images / static assets | `resources/assets/images/` |
-| Blade shell (HTML root) | `resources/views/app.blade.php` |
-| JS entry point | `resources/js/app.jsx` |
-| Vite config / asset entry | `vite.config.js` |
-| Middleware | `app/Http/Middleware/HandleInertiaRequests.php` (shared Inertia props) |
-| App config | `config/`, `.env` |
-| Tests | `tests/Feature/`, `tests/Unit/` |
-
-### Routes at a glance
-
-| URI | Name | Controller |
+| Role | Username | Password |
 | --- | --- | --- |
-| `GET /` | `login` | `Auth\Login@showLoginForm` (guest) |
-| `POST /login` | `login.submit` | `Auth\Login@login` (guest) |
-| `GET /dashboard` | `dashboard` | `Dashboard@index` (auth) |
-| resource `/crud` | `crud.*` | `CRUD` resource (auth) |
-| `POST /logout` | `logout` | `Auth\Login@logout` (auth) |
-| fallback | — | renders `Errors/NotFound` (404) |
-
-Adding a page = create a controller method returning `Inertia::render('MyPage')`, add the route in `routes/web.php`, and create `resources/js/Pages/MyPage.jsx`.
-
-## Useful commands
-
-```bash
-composer dev        # serve + queue + vite (hot reload)
-npm run dev         # vite only
-npm run build       # production assets
-composer test       # clear config + run tests
-php artisan test --compact --filter=testName
-vendor/bin/pint     # format PHP code
-```
+| Admin | `admin` | `admin123` |
+| Manager | `manager` | `manager123` |
+| Cashier | `cashier` | `cashier123` |
+| Inventory Staff | `inventory` | `inventory123` |
 
 ## Testing
 
-Pest is set up in `tests/Pest.php`. Feature tests live in `tests/Feature/` (see `AuthAndCrudTest.php` for login + CRUD coverage).
+```bash
+php artisan test
+```

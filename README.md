@@ -71,3 +71,19 @@ npm run dev
 ```bash
 php artisan test
 ```
+
+## Mobile & Desktop Companion App (`mobile-app/`)
+
+The `mobile-app/` directory contains a cross-platform **Next.js 16 + Electron + Capacitor** POS & Inventory client connected to the Laravel REST API (`/api/v1/*` with SHA-256 Bearer token authentication and CORS enabled).
+
+```bash
+# Terminal 1: Laravel Web & API server (http://127.0.0.1:8000)
+php artisan serve
+
+# Terminal 2: Mobile/Desktop companion app
+cd mobile-app
+npm install
+npm run dev            # Web preview (http://localhost:3000)
+npm run electron:dev   # Electron desktop shell
+npm run mobile:sync    # Export static bundle (out/) to Capacitor Android/iOS
+```

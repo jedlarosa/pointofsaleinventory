@@ -1,5 +1,5 @@
 {
-  "name": "mobile-software",
+  "name": "cyberwrath-pos-mobile",
   "version": "0.1.0",
   "private": true,
   "main": "electron/main.mjs",

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, getStoredToken, setStoredToken } from "@/lib/api";
+import { BrandMark } from "@/components/brand-mark";
 import { PlatformBadge } from "@/components/platform-badge";
 import { ReceiptModal } from "@/components/receipt-modal";
 import { LoginView } from "@/components/views/login-view";
@@ -15,7 +16,7 @@ import type { ApiUser, AppSettings, Sale } from "@/lib/types";
 type TabKey = "dashboard" | "pos" | "sales" | "inventory" | "more";
 
 const DEFAULT_SETTINGS: AppSettings = {
-  business_name: "TindahanPH Multi-Store Retail",
+  business_name: "CyberWrath Retail POS",
   business_address: "Metro Manila, Philippines",
   business_phone: "",
   business_tin: "",
@@ -27,8 +28,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   vat_rate: 12,
   vat_inclusive: true,
   allow_negative_stock: false,
-  receipt_header: "OFFICIAL SALES RECEIPT",
-  receipt_footer: "Maraming salamat po!",
+  receipt_header: "OFFICIAL SALES RECEIPT · DEMO",
+  receipt_footer: "Maraming salamat po! Demo by cyberwrath.tech",
 };
 
 export function PosApp() {
@@ -37,7 +38,7 @@ export function PosApp() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [activeTab, setActiveTab] = useState<TabKey>("dashboard");
   const [isDark, setIsDark] = useState(() =>
-    typeof window !== "undefined" && window.localStorage.getItem("tindahanph_theme") === "dark"
+    typeof window !== "undefined" && window.localStorage.getItem("cyberwrath_pos_theme") === "dark"
   );
   const [receiptSale, setReceiptSale] = useState<Sale | null>(null);
   const [salesRefreshTick, setSalesRefreshTick] = useState(0);
@@ -82,7 +83,7 @@ export function PosApp() {
     setIsDark((prev) => {
       const next = !prev;
       document.documentElement.classList.toggle("dark", next);
-      window.localStorage.setItem("tindahanph_theme", next ? "dark" : "light");
+      window.localStorage.setItem("cyberwrath_pos_theme", next ? "dark" : "light");
       return next;
     });
   };
@@ -103,10 +104,8 @@ export function PosApp() {
     return (
       <div className="flex min-h-screen flex-1 items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="flex flex-col items-center gap-3">
-          <div className="flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl bg-brand-500 text-lg font-black text-white">
-            ₱
-          </div>
-          <p className="text-xs font-semibold text-slate-500">Connecting to TindahanPH API...</p>
+          <BrandMark className="h-12 w-12 animate-pulse" />
+          <p className="text-xs font-semibold text-slate-500">Connecting to cyberwrath.tech POS API...</p>
         </div>
       </div>
     );
@@ -133,14 +132,14 @@ export function PosApp() {
       <aside className="no-print hidden w-64 shrink-0 flex-col justify-between border-r border-slate-200/90 bg-white px-4 py-5 dark:border-slate-800 dark:bg-slate-900 lg:flex">
         <div>
           <div className="mb-6 flex items-center gap-2.5 px-1">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-sm font-black text-white">
-              ₱
-            </div>
+            <BrandMark className="h-9 w-9 shrink-0 shadow-xs" />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
                 {settings.business_name}
               </p>
-              <p className="text-[11px] text-slate-500">{user.role_label}</p>
+              <p className="font-mono text-[10px] font-semibold text-brand-600 dark:text-brand-400">
+                cyberwrath.tech · DEMO
+              </p>
             </div>
           </div>
 
@@ -166,12 +165,12 @@ export function PosApp() {
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <div className="space-y-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
           <PlatformBadge />
           <div className="flex items-center justify-between rounded-xl bg-slate-50 p-2.5 dark:bg-slate-950">
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{user.name}</p>
-              <p className="truncate font-mono text-[10px] text-slate-500">@{user.username}</p>
+              <p className="truncate font-mono text-[10px] text-slate-500">@{user.username} · {user.role_label}</p>
             </div>
             <button
               type="button"
@@ -181,6 +180,15 @@ export function PosApp() {
               Out
             </button>
           </div>
+          <a
+            href="https://cyberwrath.tech"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between px-1 text-[11px] text-slate-400 hover:text-brand-600 dark:hover:text-brand-400"
+          >
+            <span>Demo Project</span>
+            <span className="font-mono font-semibold text-slate-600 dark:text-slate-300">cyberwrath.tech ↗</span>
+          </a>
         </div>
       </aside>
 
@@ -189,12 +197,13 @@ export function PosApp() {
         {/* Top App Bar */}
         <header className="no-print sticky top-0 z-20 flex items-center justify-between border-b border-slate-200/90 bg-white/95 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 lg:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500 text-xs font-black text-white lg:hidden">
-              ₱
-            </div>
+            <BrandMark className="h-8 w-8 lg:hidden" />
             <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white lg:hidden">
+              <p className="text-sm font-bold leading-tight text-slate-900 dark:text-white lg:hidden">
                 {settings.business_name}
+              </p>
+              <p className="font-mono text-[10px] font-semibold text-brand-600 dark:text-brand-400 lg:hidden">
+                cyberwrath.tech · DEMO
               </p>
               <p className="hidden text-xs font-semibold text-slate-500 lg:block">
                 Connected · {user.stores.map((s) => s.code).join(", ") || "All Branches"} · {settings.currency_code}
@@ -203,6 +212,14 @@ export function PosApp() {
           </div>
 
           <div className="flex items-center gap-2">
+            <a
+              href="https://cyberwrath.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 font-mono text-[10px] font-semibold text-brand-700 hover:bg-brand-100 sm:inline-flex dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300"
+            >
+              cyberwrath.tech · DEMO
+            </a>
             <button
               type="button"
               onClick={toggleTheme}

@@ -58,7 +58,7 @@ export default function SaleReceipt({ sale, receiptSettings }) {
             <div className="receipt-paper rounded-t-2xl border border-b-0 border-gray-200 bg-white px-6 pb-8 pt-7 font-mono text-xs text-gray-900">
               <div className="border-b border-dashed border-gray-300 pb-4 text-center">
                 <h1 className="text-base font-extrabold uppercase tracking-wider text-gray-950">
-                  {receiptSettings?.business_name || 'TindahanPH Multi-Store Retail'}
+                  {receiptSettings?.business_name || 'CyberWrath Retail POS'}
                 </h1>
                 <p className="mt-1 text-[11px] font-semibold text-gray-700">
                   {sale.store?.name} ({sale.store?.code})
@@ -180,10 +180,10 @@ export default function SaleReceipt({ sale, receiptSettings }) {
               {/* Footer */}
               <div className="pt-4 text-center text-[11px] text-gray-600">
                 <p className="font-semibold text-gray-800">
-                  {receiptSettings?.receipt_footer || 'Maraming salamat po! Please come again.'}
+                  {receiptSettings?.receipt_footer || 'Maraming salamat po! Demo by cyberwrath.tech'}
                 </p>
                 <p className="mt-2 text-[10px] tracking-wider text-gray-400">
-                  {sale.transaction_number} · PHP · ASIA/MANILA
+                  {sale.transaction_number} · CYBERWRATH.TECH DEMO · PHP
                 </p>
               </div>
             </div>

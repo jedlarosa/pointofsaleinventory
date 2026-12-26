@@ -202,7 +202,10 @@ export function ReceiptModal({
             </div>
 
             <p className="pt-3 text-center text-[11px] text-slate-600">
-              {settings.receipt_footer || "Maraming salamat po!"}
+              {settings.receipt_footer || "Maraming salamat po! Demo by cyberwrath.tech"}
+            </p>
+            <p className="mt-1 text-center text-[10px] font-semibold tracking-wider text-slate-400">
+              CYBERWRATH.TECH DEMO · PHP · ASIA/MANILA
             </p>
           </div>
           <div className="receipt-zig-bottom h-3 w-full" />

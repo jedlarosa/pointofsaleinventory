@@ -92,7 +92,7 @@ test('admin can create, update, and delete users with store assignments', functi
     $this->actingAs($admin)->post('/users', [
         'name' => 'Ana Cashier',
         'username' => 'ana_cashier',
-        'email' => 'ana@tindahanph.com',
+        'email' => 'ana@cyberwrath.tech',
         'role' => User::ROLE_CASHIER,
         'password' => 'secret123',
         'is_active' => true,
@@ -105,7 +105,7 @@ test('admin can create, update, and delete users with store assignments', functi
     $this->actingAs($admin)->put("/users/{$created->id}", [
         'name' => 'Ana Updated',
         'username' => 'ana_cashier',
-        'email' => 'ana@tindahanph.com',
+        'email' => 'ana@cyberwrath.tech',
         'role' => User::ROLE_INVENTORY_STAFF,
         'is_active' => true,
         'store_ids' => [$store->id],

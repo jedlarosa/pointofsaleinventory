@@ -130,7 +130,7 @@ export default function StoreForm({ store, employees, assignedUserIds }) {
                     type="email"
                     value={data.email}
                     onChange={(e) => setData('email', e.target.value)}
-                    placeholder="branch@tindahanph.com"
+                    placeholder="branch@cyberwrath.tech"
                     className={INPUT_CLASS}
                   />
                 </div>

@@ -32,7 +32,15 @@ export default function NotFound() {
         </div>
 
         <p className="mt-6 text-xs text-gray-400">
-          &copy; {new Date().getFullYear()} {settings?.business_name || 'TindahanPH Multi-Store POS'}
+          &copy; {new Date().getFullYear()} {settings?.business_name || 'CyberWrath POS'} · Demo Project by{' '}
+          <a
+            href="https://cyberwrath.tech"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono font-semibold text-brand-600 hover:underline dark:text-brand-400"
+          >
+            cyberwrath.tech
+          </a>
         </p>
       </div>
     </GuestLayout>

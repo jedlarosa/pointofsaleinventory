@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, getApiBaseUrl, setApiBaseUrl } from "@/lib/api";
 import { getPlatform } from "@/lib/platform";
 import { PlatformBadge } from "@/components/platform-badge";
+import { BrandMark } from "@/components/brand-mark";
 import type { ApiUser, AppSettings, HealthResponse } from "@/lib/types";
 
 interface LoginViewProps {
@@ -88,7 +89,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
       const result = await api.login({
         username: username.trim(),
         password,
-        device_name: `TindahanPH (${platform})`,
+        device_name: `CyberWrath POS (${platform})`,
       });
       onAuthenticated({ user: result.user, settings: result.settings });
     } catch (err) {
@@ -104,15 +105,21 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
       <div className="flex flex-1 flex-col justify-between px-6 py-8 sm:px-10 lg:px-16">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500 text-sm font-black text-white shadow-sm">
-              ₱
-            </div>
+            <BrandMark className="h-10 w-10 shadow-xs" />
             <div>
               <p className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                {health?.app || "TindahanPH POS"}
+                {health?.app || "CyberWrath POS"}
               </p>
               <p className="text-[11px] font-medium text-slate-500">
-                Laravel API · Mobile &amp; Desktop
+                <a
+                  href="https://cyberwrath.tech"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                >
+                  cyberwrath.tech
+                </a>{" "}
+                · Demo Project
               </p>
             </div>
           </div>
@@ -270,7 +277,16 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
         </div>
 
         <p className="text-center text-[11px] text-slate-400">
-          PHP (₱) · Asia/Manila · Electron Desktop + Capacitor Android/iOS + Web
+          Demo Project by{" "}
+          <a
+            href="https://cyberwrath.tech"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
+          >
+            cyberwrath.tech
+          </a>{" "}
+          · PHP (₱) · Asia/Manila · Electron + Capacitor + Web
         </p>
       </div>
 
@@ -285,17 +301,18 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
         />
         <div className="relative z-10">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-brand-100">
-            Unified Cross-Platform Companion
+            cyberwrath.tech Showcase Demo
           </span>
         </div>
 
         <div className="relative z-10 space-y-4">
           <h2 className="text-3xl font-bold leading-tight">
-            One POS app for mobile counters, tablets, and Electron desktops.
+            CyberWrath POS for mobile counters, tablets, and Electron desktops.
           </h2>
           <p className="text-sm leading-relaxed text-slate-300">
-            Connected directly to your Laravel MySQL API with role-scoped branch access, real-time
-            per-store inventory deductions, Cash/GCash/Maya split checkout, and 80mm thermal receipts.
+            Interactive portfolio demo built by cyberwrath.tech — connected directly to a Laravel 13
+            MySQL API with role-scoped branch access, atomic inventory deductions, Cash/GCash/Maya
+            checkout, and 80mm thermal receipts.
           </p>
           <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
             {[
@@ -313,7 +330,7 @@ export function LoginView({ onAuthenticated }: LoginViewProps) {
         </div>
 
         <p className="relative z-10 font-mono text-xs text-white/45">
-          API Endpoint: /api/v1/* · Laravel 13 + Next.js 16
+          Built by cyberwrath.tech · CyberWrath POS · Laravel 13 + Next.js 16
         </p>
       </div>
     </div>

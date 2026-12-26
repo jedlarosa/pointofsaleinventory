@@ -49,7 +49,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Makati Flagship Branch',
                 'address' => '128 Ayala Avenue, Bel-Air, Makati City, Metro Manila',
                 'phone' => '+63 2 8890 1234',
-                'email' => 'makati@tindahanph.com',
+                'email' => 'makati@cyberwrath.tech',
                 'is_active' => true,
             ]
         );
@@ -60,7 +60,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Quezon City North Branch',
                 'address' => '45 Tomas Morato Ave., Diliman, Quezon City, Metro Manila',
                 'phone' => '+63 2 8412 5678',
-                'email' => 'qc@tindahanph.com',
+                'email' => 'qc@cyberwrath.tech',
                 'is_active' => true,
             ]
         );
@@ -71,7 +71,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Cebu IT Park Branch',
                 'address' => '2F Central Bloc, Cebu IT Park, Apas, Cebu City',
                 'phone' => '+63 32 412 9012',
-                'email' => 'cebu@tindahanph.com',
+                'email' => 'cebu@cyberwrath.tech',
                 'is_active' => true,
             ]
         );
@@ -83,7 +83,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'admin'],
             [
                 'name' => 'Juan Dela Cruz',
-                'email' => 'admin@tindahanph.com',
+                'email' => 'admin@cyberwrath.tech',
                 'phone' => '+63 917 100 0001',
                 'password' => 'admin123',
                 'role' => User::ROLE_ADMIN,
@@ -95,7 +95,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'manager'],
             [
                 'name' => 'Maria Clara Santos',
-                'email' => 'manager@tindahanph.com',
+                'email' => 'manager@cyberwrath.tech',
                 'phone' => '+63 917 100 0002',
                 'password' => 'manager123',
                 'role' => User::ROLE_MANAGER,
@@ -108,7 +108,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'cashier'],
             [
                 'name' => 'Jose Rizalino Reyes',
-                'email' => 'cashier@tindahanph.com',
+                'email' => 'cashier@cyberwrath.tech',
                 'phone' => '+63 917 100 0003',
                 'password' => 'cashier123',
                 'role' => User::ROLE_CASHIER,
@@ -121,7 +121,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'inventory'],
             [
                 'name' => 'Ana Patricia Mendoza',
-                'email' => 'inventory@tindahanph.com',
+                'email' => 'inventory@cyberwrath.tech',
                 'phone' => '+63 917 100 0004',
                 'password' => 'inventory123',
                 'role' => User::ROLE_INVENTORY_STAFF,
@@ -134,7 +134,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'cebu_cashier'],
             [
                 'name' => 'Carlo Villanueva',
-                'email' => 'carlo@tindahanph.com',
+                'email' => 'carlo@cyberwrath.tech',
                 'phone' => '+63 917 100 0005',
                 'password' => 'cashier123',
                 'role' => User::ROLE_CASHIER,

@@ -1,6 +1,6 @@
-# Multi-Store Inventory & POS System (Philippines)
+# CyberWrath POS — Multi-Store Inventory & POS System (cyberwrath.tech Demo)
 
-A modern, responsive Multi-Store Inventory and Point of Sale (POS) web application built on the `baseplate-react` starter template (**Laravel 13 + Inertia.js + React 19 + Tailwind CSS v4 + MySQL**), localized for small businesses in the Philippines (`PHP / ₱`, `Asia/Manila`, `YYYY-MM-DD`, configurable 12% VAT, Cash/GCash/Maya/Card/Bank Transfer).
+A modern, responsive Multi-Store Inventory and Point of Sale (POS) demo system built by **[cyberwrath.tech](https://cyberwrath.tech)** on the `baseplate-react` starter template (**Laravel 13 + Inertia.js + React 19 + Tailwind CSS v4 + MySQL**), localized for small businesses in the Philippines (`PHP / ₱`, `Asia/Manila`, `YYYY-MM-DD`, configurable 12% VAT, Cash/GCash/Maya/Card/Bank Transfer).
 
 ## Features
 
@@ -59,12 +59,12 @@ npm run dev
 
 ## Seeded Demo Accounts
 
-| Role | Username | Password |
-| --- | --- | --- |
-| Admin | `admin` | `admin123` |
-| Manager | `manager` | `manager123` |
-| Cashier | `cashier` | `cashier123` |
-| Inventory Staff | `inventory` | `inventory123` |
+| Role | Username | Email | Password |
+| --- | --- | --- | --- |
+| Admin | `admin` | `admin@cyberwrath.tech` | `admin123` |
+| Manager | `manager` | `manager@cyberwrath.tech` | `manager123` |
+| Cashier | `cashier` | `cashier@cyberwrath.tech` | `cashier123` |
+| Inventory Staff | `inventory` | `inventory@cyberwrath.tech` | `inventory123` |
 
 ## Testing
 

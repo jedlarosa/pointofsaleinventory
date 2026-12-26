@@ -85,7 +85,7 @@ export default function Header({ sidebarToggle, onToggleSidebar }) {
           <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
             <IconBrandMark className="h-8 w-8" />
             <span className="text-sm font-bold text-gray-900 dark:text-white">
-              {settings?.business_name || 'TindahanPH'}
+              {settings?.business_name || 'CyberWrath POS'}
             </span>
           </Link>
 
@@ -133,6 +133,16 @@ export default function Header({ sidebarToggle, onToggleSidebar }) {
           }`}
         >
           <div className="flex items-center gap-2.5">
+            <a
+              href="https://cyberwrath.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden items-center gap-1.5 rounded-full border border-brand-200/80 bg-brand-50/80 px-3 py-1.5 font-mono text-[11px] font-semibold text-brand-700 transition hover:bg-brand-100 xl:inline-flex dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
+              cyberwrath.tech · DEMO
+            </a>
+
             {canUsePos && (
               <Link
                 href="/pos"

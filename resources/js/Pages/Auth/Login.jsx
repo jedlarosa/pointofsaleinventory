@@ -58,10 +58,10 @@ export default function Login() {
                 <IconBrandMark className="h-9 w-9" />
                 <div>
                   <span className="block text-sm font-bold tracking-tight text-gray-900 dark:text-white">
-                    {settings?.business_name || 'TindahanPH'}
+                    {settings?.business_name || 'CyberWrath Retail POS'}
                   </span>
-                  <span className="block text-[11px] font-medium text-gray-500 dark:text-gray-400">
-                    Multi-Store Retail Operations
+                  <span className="block font-mono text-[11px] font-semibold text-brand-600 dark:text-brand-400">
+                    cyberwrath.tech · Demo Project
                   </span>
                 </div>
               </div>
@@ -183,7 +183,14 @@ export default function Login() {
 
             <div className="flex items-center justify-between text-xs text-gray-400">
               <span>PHP (₱) · Asia/Manila · BIR VAT Ready</span>
-              <span>Role-Scoped Security</span>
+              <a
+                href="https://cyberwrath.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono font-semibold text-brand-600 hover:underline dark:text-brand-400"
+              >
+                cyberwrath.tech
+              </a>
             </div>
           </div>
 
@@ -203,9 +210,9 @@ export default function Login() {
             <div className="relative z-10 flex items-center justify-between">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-brand-200 backdrop-blur-sm">
                 <IconShield className="h-3.5 w-3.5 text-success-400" />
-                Transactional MySQL Stock Ledger
+                cyberwrath.tech Showcase Demo
               </span>
-              <span className="font-mono text-xs text-white/45">v1.0 · PH Edition</span>
+              <span className="font-mono text-xs text-white/55">CyberWrath POS · PH</span>
             </div>
 
             {/* Stylized Live Terminal & Multi-Branch Preview */}
@@ -264,9 +271,9 @@ export default function Login() {
               </div>
             </div>
 
-            <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/50">
-              <span>Built for Philippine SMEs</span>
-              <span>Atomic Transfers · Barcode Ready · CSV &amp; Excel</span>
+            <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/55">
+              <span>Built by cyberwrath.tech · Portfolio Demo</span>
+              <span>Web + Electron Desktop + Capacitor Mobile</span>
             </div>
           </div>
         </div>

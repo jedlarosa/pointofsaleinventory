@@ -1,6 +1,6 @@
-appId: ph.tindahan.pos
-productName: TindahanPH POS
-copyright: "Copyright © 2026 TindahanPH"
+appId: tech.cyberwrath.pos
+productName: CyberWrath POS
+copyright: "Copyright © 2026 cyberwrath.tech"
 directories:
   output: dist
   buildResources: assets

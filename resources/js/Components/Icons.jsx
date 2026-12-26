@@ -357,28 +357,23 @@ export function IconDownload(props) {
 export function IconBrandMark(props) {
   return (
     <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-      <rect width="36" height="36" rx="10" fill="url(#brandGrad)" />
+      <rect width="36" height="36" rx="10" fill="url(#cwBrandGrad)" />
       <path
-        d="M9.5 14.2L11.4 9.8C11.7 9.1 12.4 8.6 13.2 8.6H22.8C23.6 8.6 24.3 9.1 24.6 9.8L26.5 14.2"
-        stroke="white"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9 14.5H27V16.4C27 17.8 25.9 19 24.4 19C23.4 19 22.5 18.4 22.1 17.5C21.6 18.4 20.7 19 19.6 19C18.5 19 17.6 18.4 17.1 17.5C16.6 18.4 15.7 19 14.6 19C13.5 19 12.6 18.4 12.1 17.5C11.6 18.4 10.7 19 9.7 19C9.3 19 9 18.9 9 18.9V14.5Z"
+        d="M18 6.8L27.5 10.6V17.4C27.5 23.1 23.5 27.6 18 29.4C12.5 27.6 8.5 23.1 8.5 17.4V10.6L18 6.8Z"
         fill="white"
-        fillOpacity="0.2"
+        fillOpacity="0.12"
         stroke="white"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path d="M11 19.2V26.2C11 26.9 11.6 27.5 12.3 27.5H23.7C24.4 27.5 25 26.9 25 26.2V19.2" stroke="white" strokeWidth="1.9" strokeLinecap="round" />
-      <path d="M15.8 27.5V22.5C15.8 21.8 16.3 21.3 17 21.3H19C19.7 21.3 20.2 21.8 20.2 22.5V27.5" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
+      <path
+        d="M19.8 11.4L13.5 19.2H18.1L16.3 25.1L22.6 17.1H18L19.8 11.4Z"
+        fill="white"
+      />
       <defs>
-        <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+        <linearGradient id="cwBrandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
           <stop stopColor="#465FFF" />
-          <stop offset="1" stopColor="#2A31D8" />
+          <stop offset="1" stopColor="#161950" />
         </linearGradient>
       </defs>
     </svg>

@@ -1,6 +1,6 @@
-# TindahanPH POS — Mobile & Desktop App (`mobile-app`)
+# CyberWrath POS — Mobile & Desktop Companion (`mobile-app`)
 
-Cross-platform companion app built from `electron-capacitor-nextjs-baseplate-` (**Next.js 16 static export + React 19 + Tailwind CSS v4 + Electron + Capacitor**), connected directly to the Laravel `/api/v1/*` backend in the parent directory.
+Cross-platform demo companion app by **[cyberwrath.tech](https://cyberwrath.tech)** built from `electron-capacitor-nextjs-baseplate-` (**Next.js 16 static export + React 19 + Tailwind CSS v4 + Electron + Capacitor**), connected directly to the Laravel `/api/v1/*` backend in the parent directory.
 
 ## Connecting to the Laravel API
 
@@ -29,7 +29,7 @@ npm run mobile:sync    # Sync out/ to Capacitor Android/iOS projects
 
 ## Demo Credentials
 
-- **Admin**: `admin` / `admin123`
-- **Manager**: `manager` / `manager123`
-- **Cashier**: `cashier` / `cashier123`
-- **Inventory Staff**: `inventory` / `inventory123`
+- **Admin**: `admin` (`admin@cyberwrath.tech`) / `admin123`
+- **Manager**: `manager` (`manager@cyberwrath.tech`) / `manager123`
+- **Cashier**: `cashier` (`cashier@cyberwrath.tech`) / `cashier123`
+- **Inventory Staff**: `inventory` (`inventory@cyberwrath.tech`) / `inventory123`

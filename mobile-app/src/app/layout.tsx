@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TindahanPH POS · Mobile & Desktop",
+  title: "CyberWrath POS · cyberwrath.tech Demo",
   description:
-    "Multi-Store Inventory & Point of Sale companion app for Web, Electron Desktop, and Capacitor Android/iOS.",
+    "Multi-Store Inventory & Point of Sale demo project by cyberwrath.tech for Web, Electron Desktop, and Capacitor Android/iOS.",
 };
 
 export const viewport: Viewport = {

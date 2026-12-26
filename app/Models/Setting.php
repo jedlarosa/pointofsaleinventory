@@ -22,7 +22,7 @@ class Setting extends Model
     public static function defaults(): array
     {
         return [
-            'business_name' => 'TindahanPH Multi-Store Retail',
+            'business_name' => 'CyberWrath Retail POS',
             'business_address' => '128 Ayala Avenue, Makati City, Metro Manila, Philippines',
             'business_phone' => '+63 2 8890 1234',
             'business_tin' => '123-456-789-000',
@@ -34,8 +34,8 @@ class Setting extends Model
             'vat_rate' => 12.0,
             'vat_inclusive' => true,
             'allow_negative_stock' => false,
-            'receipt_header' => 'OFFICIAL SALES RECEIPT',
-            'receipt_footer' => 'Maraming salamat po! Please come again.',
+            'receipt_header' => 'OFFICIAL SALES RECEIPT · DEMO',
+            'receipt_footer' => 'Maraming salamat po! Demo by cyberwrath.tech',
         ];
     }
 

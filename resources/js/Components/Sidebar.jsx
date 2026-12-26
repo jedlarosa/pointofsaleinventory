@@ -60,7 +60,7 @@ export default function Sidebar({ sidebarToggle }) {
   const user = props.auth?.user;
   const role = user?.role ?? '';
   const storeCount = user?.stores?.length ?? 0;
-  const businessName = props.settings?.business_name || 'TindahanPH';
+  const businessName = props.settings?.business_name || 'CyberWrath Retail POS';
   const currencyCode = props.settings?.currency_code || 'PHP';
   const currentPath = url.split('?')[0];
 
@@ -90,8 +90,8 @@ export default function Sidebar({ sidebarToggle }) {
             <p className="truncate text-[15px] font-bold tracking-tight text-gray-900 dark:text-white">
               {businessName}
             </p>
-            <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
-              Multi-Store POS &amp; Stock
+            <p className="font-mono text-[10px] font-semibold text-brand-600 dark:text-brand-400">
+              cyberwrath.tech · DEMO
             </p>
           </div>
         </Link>
@@ -159,9 +159,9 @@ export default function Sidebar({ sidebarToggle }) {
         </nav>
       </div>
 
-      {/* Compact Environment Status Footer */}
-      <div className={`border-t border-gray-100 py-3.5 dark:border-gray-800/80 ${sidebarToggle ? 'lg:hidden' : ''}`}>
-        <div className="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2.5 dark:bg-gray-900">
+      {/* Compact Environment Status & cyberwrath.tech Attribution Footer */}
+      <div className={`space-y-2 border-t border-gray-100 py-3.5 dark:border-gray-800/80 ${sidebarToggle ? 'lg:hidden' : ''}`}>
+        <div className="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2 dark:bg-gray-900">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-success-500" />
             <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
@@ -172,6 +172,15 @@ export default function Sidebar({ sidebarToggle }) {
             {currencyCode} · PH
           </span>
         </div>
+        <a
+          href="https://cyberwrath.tech"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between rounded-lg px-2 py-1 text-[11px] font-medium text-gray-400 transition hover:text-brand-600 dark:hover:text-brand-400"
+        >
+          <span>Demo Project</span>
+          <span className="font-mono font-semibold text-gray-600 dark:text-gray-300">cyberwrath.tech ↗</span>
+        </a>
       </div>
     </aside>
   );

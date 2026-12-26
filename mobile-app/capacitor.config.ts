@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "ph.tindahan.pos",
-  appName: "TindahanPH POS",
+  appId: "tech.cyberwrath.pos",
+  appName: "CyberWrath POS",
   // Must match the Next.js static export directory (`output: "export"`).
   webDir: "out",
   server: {

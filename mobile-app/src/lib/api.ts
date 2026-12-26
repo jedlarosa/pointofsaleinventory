@@ -16,8 +16,8 @@ import type {
   StoreSummary,
 } from "./types";
 
-const TOKEN_STORAGE_KEY = "tindahanph_api_token";
-const URL_STORAGE_KEY = "tindahanph_api_base_url";
+const TOKEN_STORAGE_KEY = "cyberwrath_pos_api_token";
+const URL_STORAGE_KEY = "cyberwrath_pos_api_base_url";
 
 export class ApiError extends Error {
   status: number;

@@ -362,6 +362,25 @@ export function MoreView({
                 Sign Out
               </button>
             </div>
+
+            <div className="flex items-center justify-between rounded-xl border border-brand-200/80 bg-brand-50/60 p-3 dark:border-brand-500/25 dark:bg-brand-500/10">
+              <div>
+                <p className="text-xs font-bold text-slate-900 dark:text-white">
+                  CyberWrath POS · Demo Project
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Interactive multi-store POS &amp; inventory showcase by cyberwrath.tech
+                </p>
+              </div>
+              <a
+                href="https://cyberwrath.tech"
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-600"
+              >
+                cyberwrath.tech ↗
+              </a>
+            </div>
           </div>
 
           {user.can_manage_settings && (
